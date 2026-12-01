@@ -992,6 +992,10 @@
       ev.preventDefault();
       onPick({ currentTarget: ev.currentTarget });
     }
+    /* every line that can be tapped drawn thicker while the question is
+       open (css/para.css: .is-tappable), so the learner sees what to tap */
+    var marks = targets.map(function (t, i) { return o.mark ? (o.mark(i) || t) : t; });
+    marks.forEach(function (m) { m.classList.add('is-tappable'); });
     targets.forEach(function (t) {
       t.addEventListener('click', onPick);
       t.addEventListener('keydown', onKey);
@@ -999,6 +1003,7 @@
     });
     function off() {
       live = false;
+      marks.forEach(function (m) { m.classList.remove('is-tappable'); });
       targets.forEach(function (t) {
         t.removeEventListener('click', onPick);
         t.removeEventListener('keydown', onKey);
@@ -1243,7 +1248,7 @@
     if (dom) return { dom: dom, mascot: mascot };
     dom = collect();
     mascot = global.Mascot.create({ slot: dom.slotHero });
-    sayBubble = onVoice(global.Typer.create($('bubbleType'), { box: dom.bubble }));
+    sayBubble = onVoice(global.Typer.create($('bubbleType'), { box: dom.bubble, fit: true }));
     sayPrompt = onVoice(global.Typer.create($('promptType')));
     sections.forEach(function (s) { if (s.build) s.build(kit); });
     return { dom: dom, mascot: mascot };

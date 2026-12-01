@@ -144,7 +144,7 @@
      takes no room of its own (css: .r1-blank__word), so the line never
      moves; a longer wrong word is shrunk to the cell (blankWrong). */
   function formulaCard() {
-    var c = W.card(dom.layer, { cls: 'card--formula card--blank', left: 25, top: 3, centre: true });
+    var c = W.card(dom.layer, { cls: 'card--formula card--blank card--msg', left: 25, top: 14, centre: true });
     layerNodes.push(c.el);
     var row = c.row('', 'is-result is-big');
     var parts = T('r1Card').split('{blank}');

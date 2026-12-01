@@ -226,7 +226,25 @@
       if (h.label) {
         var m = mid(P, f), side = (typeof o.labelSide === 'function' ? o.labelSide() : o.labelSide) || 1;
         var nrm = unit(perp(sub(f, P)));
-        var q = add(m, mul(nrm, side * (o.labelGap == null ? 24 : o.labelGap)));
+        var gap = o.labelGap == null ? 24 : o.labelGap;
+        /* A height standing inside the shape keeps its label inside too:
+           on the outer side the words sit in the narrow corner between the
+           height and the slanting side, and run over the side. Inside
+           there is room, so the label is set on the base's middle side, as
+           far off the line as half its own width and a little more. A
+           height outside the shape (its foot past the base) keeps the side
+           it was given. */
+        if (f.t >= 0 && f.t <= 1) {
+          var inward = dotp(nrm, sub(mid(A, B), f));
+          if (Math.abs(inward) > 1) {
+            side = inward > 0 ? 1 : -1;
+            var w = 0;
+            try { w = h.label.getComputedTextLength(); } catch (e) { w = 0; }
+            if (!w) w = String(h.label.textContent).length * 14;
+            gap = Math.max(gap, w / 2 + 12);
+          }
+        }
+        var q = add(m, mul(nrm, side * gap));
         h.label.setAttribute('x', round2(q.x + (o.labelDx || 0)));
         h.label.setAttribute('y', round2(q.y + (o.labelDy || 0)));
       }

@@ -177,8 +177,10 @@
       })
       .then(function () {
         g.classList.add('is-live');
-        var touched = false, idle = 0;
-        hits.forEach(function (h) { h.addEventListener('pointerdown', function () { touched = true; idle++; }); });
+        var touched = false, idle = 0, stop = null;
+        hits.forEach(function (h) { h.addEventListener('pointerdown', function () { touched = true; idle++; if (stop) { stop(); stop = null; } }); });
+        /* the hand shows where to tap, on line 2, as on the other pages */
+        K.quiet(Flow.wait(K.NUDGE_AFTER).then(function () { if (!touched) stop = W.handNudge(null, function () { var q = clientOf(P.mid(D, foot)); return { x: q.x, y: q.y, h: 56 }; }); }));
         function armIdle() {
           var mine = ++idle;
           K.quiet(Flow.wait(IDLE_HINT).then(function () {
@@ -200,6 +202,7 @@
           }
         }).then(function (res) {
           idle++;
+          if (stop) { stop(); stop = null; }
           g.classList.remove('is-live');
           return Flow.anim(Beats.fadeTo(glows.concat(baseGlow), 0, 0.2)).then(function () { return res; });
         });

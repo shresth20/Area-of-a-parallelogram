@@ -100,7 +100,7 @@
 
   /* ---- 1. guided: 4 x 3 --------------------------------------------------- */
   function q1() {
-    var k = 50;
+    var k = 58;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [4, 0], [5.5, 3], [1.5, 3]], k, 188);
     var A = pts[0], B = pts[1], D = pts[3];
@@ -187,22 +187,22 @@
       .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); });
   }
 
-  /* ---- 2. solo: the base on top, 8 x 3 --------------------------------------- */
+  /* ---- 2. solo: the base on top, 8 x 5 --------------------------------------- */
   function q2() {
-    var k = 37;
+    var k = 42;
     var g = P.el('g', {}, group);
-    var pts = place([[1.5, 0], [9.5, 0], [8, 3], [0, 3]], k);
+    var pts = place([[1.5, 0], [9.5, 0], [8, 5], [0, 5]], k);
     var A = pts[0], C = pts[2], D = pts[3];
     var s = P.build(g, pts, {});
     s.sides[2].classList.add('is-base');
-    var hgt = P.height(g, A, D, C, { raCls: 'is-orange', label: cm(3), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
+    var hgt = P.height(g, A, D, C, { raCls: 'is-orange', label: cm(5), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
     var baseLbl = P.label(g, cm(8), { cls: 'is-teal', at: { x: P.mid(C, D).x, y: D.y - 24 } });
     return drawMarks(s, [baseLbl], hgt)
       .then(function () {
         return askNumber({
-          ask: 'p3Ask', answer: 24, right: 'p3Right',
+          ask: 'p3Ask', answer: 40, right: 'p3Right',
           feedback: function (v, tries) {
-            var acts = [no(v === 11 ? 'p3Wrong' : 'p3WrongOther')];
+            var acts = [no(v === 13 ? 'p3Wrong' : 'p3WrongOther')];
             if (tries >= 2) acts.push(Flow.anim(Beats.glowText([baseLbl, hgt.label], 2)), Flow.anim(Beats.partPulse([s.sides[2], hgt.line], 2)));
             return Promise.all(acts);
           },
@@ -211,25 +211,27 @@
       });
   }
 
-  /* ---- 3. the slanting side as the base: 8 x 6 ------------------------------- */
+  /* ---- 3. the slanting side as the base: 8 x 9 -------------------------------
+     12 cm along the bottom, 6 cm up, so the 8 cm slanting side runs 6 up and
+     sqrt(8² - 6²) across: 12 x 6 = 72 = 8 x 9, and the height to the 8 cm
+     side from D lands on that side, just above B. */
   function q3() {
-    var k = 25, c30 = Math.cos(Math.PI / 6) * 8, s30 = 4;
+    var k = 27, run = Math.sqrt(64 - 36), rise = 6;
     var g = P.el('g', {}, group);
-    var spec = [[0, 0], [12, 0], [12 + c30, s30], [c30, s30]];
-    /* the height to the 8 cm side lands past its end: the box holds its foot too */
-    var pts = place(spec.concat([[9.92, -1.2]]), k).slice(0, 4);
+    var spec = [[0, 0], [12, 0], [12 + run, rise], [run, rise]];
+    var pts = place(spec, k);
     var A = pts[0], B = pts[1], C = pts[2], D = pts[3];
     var s = P.build(g, pts, {});
     s.sides[1].classList.add('is-base');
-    var hgt = P.height(g, D, B, C, { ext: true, raCls: 'is-orange', label: cm(6), labelCls: 'is-orange', labelSide: 1, labelGap: 30 });
+    var hgt = P.height(g, D, B, C, { raCls: 'is-orange', label: cm(9), labelCls: 'is-orange', labelSide: 1, labelGap: 30 });
     var baseLbl = P.label(g, cm(8), { cls: 'is-teal', at: P.add(P.mid(B, C), { x: 22, y: 22 }) });
     var botLbl = P.label(g, cm(12), { cls: 'is-grey', at: { x: P.mid(A, B).x - 60, y: A.y + 26 } });
     return drawMarks(s, [botLbl, baseLbl], hgt)
       .then(function () {
         return askNumber({
-          ask: 'p4Ask', answer: 48, right: 'p4Right',
+          ask: 'p4Ask', answer: 72, right: 'p4Right',
           feedback: function (v) {
-            var key = v === 72 ? 'p4Wrong72' : v === 96 ? 'p4Wrong96' : 'p4WrongOther';
+            var key = v === 108 ? 'p4Wrong108' : v === 96 ? 'p4Wrong96' : 'p4WrongOther';
             return Promise.all([no(key), Flow.anim(Beats.partPulse([s.sides[1], hgt.line], 2))]);
           },
           onRight: function () { return Flow.anim(Beats.partPulse([s.sides[1], hgt.line], 2)); }
@@ -239,7 +241,7 @@
 
   /* ---- 4. the area given: 40 / 8 ------------------------------------------- */
   function q4() {
-    var k = 37;
+    var k = 42;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [8, 0], [10, 5], [2, 5]], k, 190);
     var A = pts[0], B = pts[1], D = pts[3];
@@ -248,7 +250,7 @@
     var hgt = P.height(g, D, A, B, { raCls: 'is-orange', label: T('lblQcm'), labelCls: 'is-orange', labelSide: 1, labelGap: 32 });
     var baseLbl = P.label(g, cm(8), { cls: 'is-teal', at: { x: P.mid(A, B).x, y: A.y + 26 } });
     /* what is given, over the shape */
-    var area = W.card(dom.layer, { cls: 'card--formula', left: 26, top: 4, centre: true });
+    var area = W.card(dom.layer, { cls: 'card--formula card--msg', left: 26, top: 11, centre: true });
     layerNodes.push(area.el);
     var ar = area.row(T('p5Area'), 'is-result'); M.set(ar.el, { opacity: 1 });
     return drawMarks(s, [baseLbl], hgt)
@@ -272,7 +274,7 @@
 
   /* ---- 5. the garden bed: 9 x 4 ---------------------------------------------- */
   function q5() {
-    var k = 35;
+    var k = 40;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [9, 0], [11, 4], [2, 4]], k);
     var A = pts[0], B = pts[1], D = pts[3];
@@ -308,13 +310,13 @@
 
   /* ---- 6. three measurements, two needed: 6 x 3 ------------------------------ */
   function q6() {
-    var k = 37;
+    var k = 42;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [6, 0], [10, 3], [4, 3]], k);
     var A = pts[0], B = pts[1], C = pts[2];
     var s = P.build(g, pts, {});
     s.sides[0].classList.add('is-base');
-    var hgt = P.height(g, C, A, B, { ext: true, raCls: 'is-orange', label: cm(3), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
+    var hgt = P.height(g, C, A, B, { ext: true, raCls: 'is-orange', label: cm(5), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
     var baseLbl = P.label(g, cm(6), { cls: 'is-teal', at: { x: P.mid(A, B).x, y: A.y + 26 } });
     var slantLbl = P.label(g, cm(5), { at: P.add(P.mid(B, C), { x: -36, y: -4 }) });
     return drawMarks(s, [baseLbl, slantLbl], hgt)

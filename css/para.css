@@ -65,6 +65,11 @@
   pointer-events: none;
 }
 .is-live .pg__hit { pointer-events: stroke; }
+/* A line that can be tapped, while its question is open (pages.js: tapOn):
+   drawn thicker than the rest, so it reads as something to press. */
+.pg__side.is-tappable,
+.pg__height.is-tappable,
+.pg__diag.is-tappable { stroke-width: 8; transition: stroke .4s ease, opacity .3s ease, stroke-width .3s ease; }
 .is-live .pg__hit.is-done { pointer-events: none; cursor: default; }
 .pg__hit:focus-visible { stroke: color-mix(in srgb, var(--lime) 30%, transparent); }
 
@@ -457,6 +462,10 @@
 /* The recap's formula card (screen 9): the formula large, the rule under it. */
 .card--recap { padding-inline: 1.4em; }
 .card__row.is-big { font-size: clamp(28px, 6vh, 60px); line-height: 1.1; }
+/* A line set beside the bird's words (the recall's formula, a given over a
+   practice shape): at the bubble's own type size and weight. */
+.card--msg .card__row,
+.card--msg .card__row.is-big { font-size: var(--bubble-beside-fs); font-weight: 700; letter-spacing: 0; line-height: 1.3; }
 .card__row.is-note { font-family: var(--font-body); font-weight: 600; font-size: clamp(12px, 2.1vh, 20px); color: var(--ink-soft); white-space: normal; line-height: 1.3; }
 .card__row .k-teal { color: var(--pg-teal); }
 .card__row .k-orange { color: var(--pg-orange); }
@@ -615,14 +624,14 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 83cqh;
+  top: 79cqh;
   display: flex;
   justify-content: center;
   pointer-events: none;
 }
 .perch > .perch__under { top: 74cqh; }
 .perch > .perch__under > .card { position: relative; max-width: none; pointer-events: none; }
-.perch > .perch__under .card__row { font-size: clamp(16px, 5.6cqh, 38px); white-space: nowrap; }
+.perch > .perch__under .card__row { font-size: var(--bubble-beside-fs); font-weight: 700; letter-spacing: 0; white-space: nowrap; }
 
 .keypad { opacity: 0; }
 .keypad__entry {
@@ -631,8 +640,8 @@
   gap: .35em;
   white-space: nowrap;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(16px, 6cqh, 40px);
+  font-weight: 700;
+  font-size: var(--bubble-beside-fs);
   color: var(--ink);
   pointer-events: auto;
 }
@@ -649,7 +658,8 @@
   padding: 0 .4em;
   border-radius: .35em;
   border: 3px solid var(--cyan);
-  background: var(--space-0);
+  /* the keys' own navy face, not the near-black of the sky */
+  background: linear-gradient(180deg, var(--pill-face-mid) 0%, var(--pill-face-low) 100%);
   color: var(--lime);
   font: inherit;
   font-variant-numeric: tabular-nums;
@@ -664,8 +674,7 @@
 .keypad__box.is-right { border-color: var(--right-border); color: var(--right-fill); box-shadow: 0 0 16px color-mix(in srgb, var(--right-fill) 50%, transparent); animation: none; }
 .keypad__box.is-wrong { border-color: var(--wrong-border); color: var(--wrong-fill); box-shadow: 0 0 16px color-mix(in srgb, var(--wrong-fill) 45%, transparent); animation: none; }
 .keypad.is-done .keypad__box { cursor: default; pointer-events: none; }
-.keypad__tick { width: 1em; height: 1em; display: none; }
-.keypad__box.is-right .keypad__tick { display: block; }
+.keypad__tick { display: none; }   /* a right answer is told by the green alone */
 .keypad__unit { color: var(--ink-soft); font-size: .85em; }
 .keypad__unit sup { font-size: .6em; vertical-align: super; }
 
@@ -717,6 +726,14 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(11px, 4.1cqh, 28px);
+  /* the digit centred in the key: a flex box, no line box of the font's
+     own around it, trimmed to the cap height where the browser can */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
   color: var(--ink);
   cursor: pointer;
   translate: 0 var(--sink);

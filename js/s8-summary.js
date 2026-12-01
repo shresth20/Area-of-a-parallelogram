@@ -1,7 +1,7 @@
 /* ==========================================================================
  * s8-summary.js -- the recap, and the last screen
  * --------------------------------------------------------------------------
- * Screen 9, the recap. The title plate above; one clean parallelogram on
+ * Screen 9, the recap. One clean parallelogram on
  * the left -- the base teal, the perpendicular height orange with its
  * marker -- with the formula card (A = b x h, base x corresponding height)
  * under it. The bird on its perch on the right says what to remember, then
@@ -23,17 +23,10 @@
 
   /* The recap's figure: the lesson's parallelogram, its middle at (FIG_X,
      FIG_Y) in the figure's units, at K_END units per cm. */
-  var K_END = 52, FIG_X = 290, FIG_Y = 168;
+  var K_END = 58, FIG_X = 290, FIG_Y = 160;
 
   var dom = null, group = null, layerNodes = [];
   function build(kit) { dom = kit.dom(); group = document.getElementById('figEnd'); }
-
-  function banner(text) {
-    var h = W.h('div', 'banner banner--small', dom.layer);
-    var tx = W.h('span', 'banner__text', h); var hi = W.h('span', 'banner__hi', tx); hi.textContent = text;
-    layerNodes.push(h);
-    return h;
-  }
 
   /* ---- screen 9: the recap ------------------------------------------------- */
   function sceneSummary() {
@@ -52,8 +45,8 @@
         s.sides[0].classList.add('is-base');
         hgt = P.height(g, pts[3], pts[0], pts[1], { raCls: 'is-orange', label: T('lblHeightLower'), labelCls: 'is-orange is-italic', labelSide: -1, labelGap: 58 });
         bracket = P.bracket(g, pts[0], pts[1], { c: s.centre(), label: T('lblBaseLower'), labelCls: 'is-teal is-italic', gap: 16, labelGap: 24 });
-        var title = banner(T('eTitle'));
-        return Flow.anim(Beats.cardIn(title)).then(function () { return Flow.anim(Beats.drawShape(s, { time: 1.1 })); });
+        /* no title plate: the shape, the formula and the bird say it */
+        return Flow.anim(Beats.drawShape(s, { time: 1.1 }));
       })
       .then(function () { return Flow.anim(Beats.growLine(bracket.line, 0.5)); })
       .then(function () { return Flow.anim(Beats.labelIn(bracket.label)); })
