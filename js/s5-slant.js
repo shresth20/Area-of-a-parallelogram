@@ -176,7 +176,7 @@
       s.set();
       /* the formula over the shape, in words, each word a piece that a
          value can land in later */
-      formula = W.card(dom.layer, { cls: 'card--formula card--line', left: 50, top: FORMULA_TOP, centre: true });
+      formula = W.card(dom.layer, { cls: 'card--formula card--line card--fig', left: 50, top: FORMULA_TOP, centre: true });
       layerNodes.push(formula.el);
       row = formula.row('', 'is-result is-pieces').el;
       row.textContent = '';

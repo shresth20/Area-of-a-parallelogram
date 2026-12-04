@@ -437,6 +437,9 @@
 /* A one-line rule: a centred card (left 50%) is otherwise held to half the
    board, which breaks a short sentence over two lines. */
 .card--line { width: max-content; max-width: 90%; }
+/* A line at the figure's own label size: the labels are 26 units in a
+   1000-unit-wide figure that spans the stage (js/pages.js: VB_W). */
+.card--fig .card__row { font-size: calc(var(--stage-full-w) * .026); }
 .card__title {
   margin: 0 0 .2em;
   font-family: var(--font-display);
