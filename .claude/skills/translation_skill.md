@@ -5,6 +5,9 @@ description: Translate game UI strings in locales.json into hi, mr, te, gu, od u
 
 # Translation Skill — Game Locales (locales.json)
 
+## 0. Grammar check first (automatic)
+- Before translating, always apply `.claude/skills/grammar_check_skill.md` to the `en` strings and tell the user what was fixed.
+
 ## 1. File structure
 - Top keys: `defaultLanguage`, `languageLabels`, `supportedLanguages`, then one object per language: `en`, `hi`, `mr`, `te`, `gu`, `od`.
 - `en` is the source of truth. Every language object has **exactly the same keys** as `en`, same order. No missing, no extra.

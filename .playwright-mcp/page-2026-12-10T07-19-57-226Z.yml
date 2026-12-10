@@ -1,0 +1,32 @@
+- generic [active] [ref=f2e1]:
+  - main [ref=f2e2]:
+    - generic [ref=f2e4]:
+      - generic:
+        - generic:
+          - heading "Area of a Parallelogram" [level=1]:
+            - generic:
+              - generic: Area of a
+              - generic: Parallelogram
+        - progressbar "Loading the lesson" [ref=f2e8]:
+          - generic [ref=f2e10]:
+            - generic [ref=f2e11]: Loading
+            - generic [ref=f2e12]: 3%
+  - group "Page controls (development)" [ref=f2e15]:
+    - generic [ref=f2e16]: 1/10 · page 1
+    - combobox "Jump to a page" [ref=f2e17] [cursor=pointer]:
+      - option "1. Welcome" [selected]
+      - option "2. Spot the parallelogram · 1"
+      - option "2. Spot the parallelogram · 2"
+      - option "3. Cut and rearrange"
+      - option "4. Discover the formula"
+      - option "5. Which line is the height?"
+      - option "6. Does the area change?"
+      - option "7. Complete the formula"
+      - option "8. Find the area"
+      - option "9. Summary"
+      - option "10. The end"
+    - button "« Back" [disabled] [ref=f2e18]
+    - button "Skip »" [ref=f2e19] [cursor=pointer]
+    - button "Next ›" [ref=f2e20] [cursor=pointer]
+    - button "↺ Replay" [ref=f2e21] [cursor=pointer]
+    - button "✕" [ref=f2e22] [cursor=pointer]

@@ -33,9 +33,28 @@
   --ink-dim:    #7F97C9;
 
   /* ---- the figure's own inks (the storyboard's colours) ------------------ */
-  --pg-fill:        #3FB2EA;   /* the parallelogram, light blue              */
+  --pg-fill:        #39A6F7;   /* the parallelogram, a clear sky blue (flat) */
+  --pg-fill-top:    #6FD4FF;   /* its gradient: lit from above ...           */
+  --pg-fill-bottom: #1F78E6;   /* ... deepening toward the base              */
   --pg-fill-lit:    #63CBF7;
-  --pg-edge:        #A8EEFF;   /* its outline                                */
+  --pg-fill-lit-top:    #A2E6FF;
+  --pg-fill-lit-bottom: #3D9CF7;
+  --pg-edge:        #C2F4FF;   /* its outline                                */
+  /* Other shapes' colours, for boards that show more than one shape at
+     once: each its own (flat fallback, gradient top/bottom, outline). The
+     parallelogram itself stays blue all through the lesson. */
+  --pg-violet:        #A57BFF;
+  --pg-violet-top:    #C9AEFF;
+  --pg-violet-bottom: #7E4DEB;
+  --pg-violet-edge:   #E4D7FF;
+  --pg-pink:          #F46DB8;
+  --pg-pink-top:      #FFA8D8;
+  --pg-pink-bottom:   #D93A92;
+  --pg-pink-edge:     #FFD8EE;
+  --pg-mint:          #45D58C;
+  --pg-mint-top:      #8CF2B9;
+  --pg-mint-bottom:   #1FAE68;
+  --pg-mint-edge:     #CFFFE2;
   --pg-teal:        #2FF0D0;   /* the base                                   */
   --pg-teal-deep:   #19B89E;
   --pg-orange:      #FFA03C;   /* the height, the cut triangle               */

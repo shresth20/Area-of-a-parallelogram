@@ -66,7 +66,8 @@
     group.removeAttribute('hidden');
     paraG = P.el('g', { 'class': 'pg-explain-para' }, group);
     copyG = P.el('g', { 'class': 'pg-explain-copy' }, group);
-    rectG = P.el('g', { 'class': 'pg-explain-rect' }, group);
+    /* the rectangle in its own colour, so the two shapes read apart */
+    rectG = P.el('g', { 'class': 'pg-explain-rect pg--violet' }, group);
 
     /* the parallelogram */
     pts = P.cm(P.MAIN.cm, PARA_O, KF);

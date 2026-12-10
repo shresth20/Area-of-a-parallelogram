@@ -66,6 +66,31 @@
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
+              <!-- The shape's fill: lit from above, deeper at the base. Measured on
+                   each shape's own box and running only top to bottom, so the cut
+                   triangle and the rest (both as tall as the shape) meet without a
+                   seam. Stop colours are tokens, set in css/para.css. -->
+              <linearGradient id="pgFillGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="pg-stop pg-stop--top" />
+                <stop offset="1" class="pg-stop pg-stop--bottom" />
+              </linearGradient>
+              <linearGradient id="pgFillLitGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="pg-stop pg-stop--lit-top" />
+                <stop offset="1" class="pg-stop pg-stop--lit-bottom" />
+              </linearGradient>
+              <!-- The other shapes' colours (css/para.css: .pg--violet ...). -->
+              <linearGradient id="pgVioletGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="pg-stop pg-stop--violet-top" />
+                <stop offset="1" class="pg-stop pg-stop--violet-bottom" />
+              </linearGradient>
+              <linearGradient id="pgPinkGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="pg-stop pg-stop--pink-top" />
+                <stop offset="1" class="pg-stop pg-stop--pink-bottom" />
+              </linearGradient>
+              <linearGradient id="pgMintGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="pg-stop pg-stop--mint-top" />
+                <stop offset="1" class="pg-stop pg-stop--mint-bottom" />
+              </linearGradient>
               <pattern id="gardenDots" width="22" height="22" patternUnits="userSpaceOnUse">
                 <circle cx="6" cy="7" r="2.2" fill="rgba(255,255,255,.22)" />
                 <circle cx="16" cy="16" r="1.6" fill="rgba(255,255,255,.16)" />

@@ -5,14 +5,34 @@
    ========================================================================== */
 
 /* ---- The shape (js/para.js builds it) ------------------------------------- */
+/* Solid, not see-through: over the navy a translucent fill went grey. The
+   gradient (index.html defs) gives it light; the flat token is the fallback. */
+.pg-stop--top        { stop-color: var(--pg-fill-top); }
+.pg-stop--bottom     { stop-color: var(--pg-fill-bottom); }
+.pg-stop--lit-top    { stop-color: var(--pg-fill-lit-top); }
+.pg-stop--lit-bottom { stop-color: var(--pg-fill-lit-bottom); }
 .pg__fill {
-  fill: var(--pg-fill);
-  fill-opacity: .82;
+  fill: url(#pgFillGrad) var(--pg-fill);
   opacity: 0;
   transition: fill .5s ease;
 }
+/* A shape in another colour: the class goes on the shape's group (or any
+   group around it) and recolours its fill and its outline. Set before the
+   states below, so a state still wins. */
+.pg-stop--violet-top    { stop-color: var(--pg-violet-top); }
+.pg-stop--violet-bottom { stop-color: var(--pg-violet-bottom); }
+.pg-stop--pink-top      { stop-color: var(--pg-pink-top); }
+.pg-stop--pink-bottom   { stop-color: var(--pg-pink-bottom); }
+.pg-stop--mint-top      { stop-color: var(--pg-mint-top); }
+.pg-stop--mint-bottom   { stop-color: var(--pg-mint-bottom); }
+.pg--violet { --pg-edge: var(--pg-violet-edge); }
+.pg--pink   { --pg-edge: var(--pg-pink-edge); }
+.pg--mint   { --pg-edge: var(--pg-mint-edge); }
+.pg--violet .pg__fill { fill: url(#pgVioletGrad) var(--pg-violet); }
+.pg--pink   .pg__fill { fill: url(#pgPinkGrad) var(--pg-pink); }
+.pg--mint   .pg__fill { fill: url(#pgMintGrad) var(--pg-mint); }
 .pg__fill.is-orange { fill: var(--pg-orange); }
-.pg__fill.is-lit { fill: var(--pg-fill-lit); }
+.pg__fill.is-lit { fill: url(#pgFillLitGrad) var(--pg-fill-lit); }
 .pg__fill.is-faint { fill-opacity: .35; }
 .pg__fill.is-garden { fill: var(--pg-green); fill-opacity: .9; }
 .pg__garden-dots { fill: url(#gardenDots); opacity: 0; pointer-events: none; }
@@ -240,14 +260,13 @@
 /* The cut triangle, and the dotted space it is dropped into. */
 .pg__tri {
   fill: var(--pg-orange);
-  fill-opacity: .9;
   stroke: var(--pg-orange-deep);
   stroke-width: 3;
   stroke-linejoin: round;
   opacity: 0;
   transition: fill .6s ease, stroke .6s ease;
 }
-.pg__tri.is-blue { fill: var(--pg-fill); stroke: var(--pg-edge); }
+.pg__tri.is-blue { fill: url(#pgFillGrad) var(--pg-fill); stroke: var(--pg-edge); }
 .pg__tri.is-quiet { stroke-opacity: .18; }
 /* a line refused: soft amber, as every refused thing is */
 .pg__side.is-wrong, .pg__height.is-wrong, .pg__diag.is-wrong, .pg__bracket.is-wrong { --c: var(--wrong-fill); stroke: var(--wrong-fill); }

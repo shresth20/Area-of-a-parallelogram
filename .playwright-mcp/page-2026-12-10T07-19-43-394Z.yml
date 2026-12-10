@@ -1,0 +1,20 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]
+  - group "Page controls (development)" [ref=e4]:
+    - generic [ref=e5]: 2/10 · page 1
+    - combobox "Jump to a page" [ref=e6] [cursor=pointer]:
+      - option "1. Welcome"
+      - option "2. Spot the parallelogram" [selected]
+      - option "3. Cut and rearrange"
+      - option "4. Discover the formula"
+      - option "5. Which line is the height?"
+      - option "6. Does the area change?"
+      - option "7. Complete the formula"
+      - option "8. Find the area"
+      - option "9. Summary"
+      - option "10. The end"
+    - button "« Back" [ref=e7] [cursor=pointer]
+    - button "Skip »" [ref=e8] [cursor=pointer]
+    - button "Next ›" [ref=e9] [cursor=pointer]
+    - button "↺ Replay" [ref=e10] [cursor=pointer]
+    - button "✕" [ref=e11] [cursor=pointer]

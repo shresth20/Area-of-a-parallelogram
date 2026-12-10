@@ -1,0 +1,37 @@
+- generic [active] [ref=f6e1]:
+  - main [ref=f6e2]:
+    - generic [ref=f6e23]:
+      - paragraph [ref=f6e26]:
+        - generic [ref=f6e27]: Can you spot it?
+      - generic [ref=f6e30]:
+        - img "The figure on the board" [ref=f6e31]:
+          - generic [ref=f6e32]:
+            - button "A shape. Tap it if it is the parallelogram."
+            - button "A shape. Tap it if it is the parallelogram."
+            - button "A shape. Tap it if it is the parallelogram."
+            - button "A shape. Tap it if it is the parallelogram."
+        - generic "The working"
+  - group "Page controls (development)" [ref=f6e15]:
+    - generic [ref=f6e16]: 2/10 · page 1/2
+    - combobox "Jump to a page" [ref=f6e17] [cursor=pointer]:
+      - option "1. Welcome"
+      - option "2. Spot the parallelogram · 1" [selected]
+      - option "2. Spot the parallelogram · 2"
+      - option "3. Cut and rearrange · 1"
+      - option "3. Cut and rearrange · 2"
+      - option "3. Cut and rearrange · 3"
+      - option "3. Cut and rearrange · 4"
+      - option "3. Cut and rearrange · 5"
+      - option "3. Cut and rearrange · 6"
+      - option "4. Discover the formula"
+      - option "5. Which line is the height?"
+      - option "6. Does the area change?"
+      - option "7. Complete the formula"
+      - option "8. Find the area"
+      - option "9. Summary"
+      - option "10. The end"
+    - button "« Back" [ref=f6e18] [cursor=pointer]
+    - button "Skip »" [ref=f6e19] [cursor=pointer]
+    - button "Next ›" [ref=f6e20] [cursor=pointer]
+    - button "↺ Replay" [ref=f6e21] [cursor=pointer]
+    - button "✕" [ref=f6e22] [cursor=pointer]

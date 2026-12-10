@@ -31,11 +31,13 @@
   var TILE_K = 24;              /* figure units per cm for the tile's parallelogram */
   var TS = TILE_K / 22;         /* the other tiles' shapes, grown to match */
   function around(c, list) { return list.map(function (p) { return { x: c.x + p[0] * TS, y: c.y + p[1] * TS }; }); }
+  /* Each card's shape in its own colour (css/para.css); the parallelogram
+     keeps the lesson's blue, as it is the shape the lesson goes on with. */
   var TILES = [
-    { cx: 145, pts: function (c) { return around(c, [[-74, 52], [74, 52], [44, -52], [-44, -52]]); } },
+    { cx: 145, tone: 'pg--violet', pts: function (c) { return around(c, [[-74, 52], [74, 52], [44, -52], [-44, -52]]); } },
     { cx: 382, main: true },
-    { cx: 618, pts: function (c) { return around(c, [[0, 74], [-52, -4], [0, -58], [52, -4]]); } },
-    { cx: 855, pts: function (c) { return around(c, [[-62, 36], [20, 66], [70, -22], [-32, -64]]); } }
+    { cx: 618, tone: 'pg--pink', pts: function (c) { return around(c, [[0, 74], [-52, -4], [0, -58], [52, -4]]); } },
+    { cx: 855, tone: 'pg--mint', pts: function (c) { return around(c, [[-62, 36], [20, 66], [70, -22], [-32, -64]]); } }
   ];
   var ANSWER = 1;
   var ZOOM = P.MAIN.k / TILE_K; /* the tile's parallelogram grows to the board's */
@@ -63,7 +65,7 @@
       var face = P.el('g', { 'class': 'shape-card__face' }, g);
       P.el('rect', { 'class': 'shape-card__bg', x: t.cx - TILE_W / 2, y: TILE_Y, width: TILE_W, height: TILE_H, rx: 26 }, face);
       var pts = t.main ? mainOnTile(c) : t.pts(c);
-      var s = P.build(face, pts, {});
+      var s = P.build(face, pts, { cls: t.tone });
       Beats.putShape(s);
       var ring = P.el('circle', { 'class': 'shape-card__ring', cx: t.cx + TILE_W / 2 - 24, cy: TILE_Y + 24, r: 16 }, face);
       var tick = P.el('path', { 'class': 'shape-card__tick',

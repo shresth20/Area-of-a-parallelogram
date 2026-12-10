@@ -1,0 +1,41 @@
+- generic [active] [ref=f8e1]:
+  - main [ref=f8e2]:
+    - generic [ref=f8e3]:
+      - generic [ref=f8e23]:
+        - paragraph [ref=f8e26]:
+          - generic [ref=f8e27]: The base of the parallelogram is the same as the length of the rectangle.
+        - generic [ref=f8e30]:
+          - img "The figure on the board" [ref=f8e31]:
+            - generic [ref=f8e32]:
+              - generic [ref=f8e33]:
+                - generic [ref=f8e40]: base
+                - generic [ref=f8e43]: height
+              - generic [ref=f8e47]:
+                - generic [ref=f8e53]: length
+                - generic [ref=f8e54]: breadth
+          - generic "The working"
+      - button "Continue" [ref=f8e55] [cursor=pointer]
+  - group "Page controls (development)" [ref=f8e15]:
+    - generic [ref=f8e16]: 4/10 · page 1
+    - combobox "Jump to a page" [ref=f8e17] [cursor=pointer]:
+      - option "1. Welcome"
+      - option "2. Spot the parallelogram · 1"
+      - option "2. Spot the parallelogram · 2"
+      - option "3. Cut and rearrange · 1"
+      - option "3. Cut and rearrange · 2"
+      - option "3. Cut and rearrange · 3"
+      - option "3. Cut and rearrange · 4"
+      - option "3. Cut and rearrange · 5"
+      - option "3. Cut and rearrange · 6"
+      - option "4. Discover the formula" [selected]
+      - option "5. Which line is the height?"
+      - option "6. Does the area change?"
+      - option "7. Complete the formula"
+      - option "8. Find the area"
+      - option "9. Summary"
+      - option "10. The end"
+    - button "« Back" [ref=f8e18] [cursor=pointer]
+    - button "Skip »" [ref=f8e19] [cursor=pointer]
+    - button "Next ›" [ref=f8e20] [cursor=pointer]
+    - button "↺ Replay" [ref=f8e21] [cursor=pointer]
+    - button "✕" [ref=f8e22] [cursor=pointer]
