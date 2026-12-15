@@ -160,7 +160,7 @@
 }
 /* ...or dashed, like the height it reaches out to (js/s5-slant.js). */
 .pg__ext.is-dashed { stroke-dasharray: 10 8; }
-/* A diagonal: grey, dash-dot. */
+/* A diagonal: light lemon (--pg-grey), dash-dot. */
 .pg__diag {
   fill: none;
   stroke: var(--pg-grey);

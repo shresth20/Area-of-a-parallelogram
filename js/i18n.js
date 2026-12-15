@@ -289,13 +289,16 @@ var I18n = (function () {
      (autoplay blocked, file not recorded yet) or it was cut by a later say
      or by stop(). say(key, { from, to }) plays one stretch of the clip,
      in seconds -- one sentence of a line said a sentence at a time. */
-  function say(key, part) {
+  function say(key, part, onStart) {
     var p = _pack();
     /* only a recorded line: a key with no clip yet is silence, not a 404 */
     var url = p && p.urls && p.urls[key];
     stop();
-    if (!url || !window.GameAudio) return Promise.resolve(false);
+    if (!url || !window.GameAudio) { if (onStart) onStart(false); return Promise.resolve(false); }
     var h = _playing = GameAudio.play(url, part ? { from: part.from, to: part.to } : undefined);
+    /* onStart(at): when the clip is first heard (performance.now()), or
+       false when it never starts -- for words timed to the voice */
+    if (onStart) h.started.then(onStart);
     return h.done.then(function (ok) {
       if (_playing === h) _playing = null;
       return ok;

@@ -193,7 +193,7 @@
         var lbl1 = P.label(s.g, T('w2Pair1'), { cls: 'is-small', at: { x: s.mid(2).x, y: s.mid(2).y - 26 } });
         marks.push.apply(marks, arrows1.concat([lbl1]));
         pair1.forEach(function (sd) { sd.classList.add('is-blue'); });
-        var act1 = K.onPhrase('w2Line', 'top and bottom', function () {
+        var act1 = K.onPhrase('w2Line', 'arrows', function () {
           return Promise.all([
             Flow.anim(Beats.partPulse(pair1, 2)),
             Flow.anim(Beats.fadeIn(arrows1, 0.3)),
@@ -203,7 +203,7 @@
         var arrows2 = [P.arrows(s.g, s.pts[1], s.pts[2], 2, { cls: 'is-orange' }), P.arrows(s.g, s.pts[0], s.pts[3], 2, { cls: 'is-orange' })];
         var lbl2 = P.label(s.g, T('w2Pair2'), { cls: 'is-small is-orange', at: { x: s.mid(1).x + 34, y: s.mid(1).y - 6 }, anchor: 'start' });
         marks.push.apply(marks, arrows2.concat([lbl2]));
-        var act2 = K.onPhrase('w2Line', 'slanting', function () {
+        var act2 = K.onPhrase('w2Line', 'Both pairs', function () {
           pair2.forEach(function (sd) { sd.classList.add('is-orange'); });
           return Promise.all([
             Flow.anim(Beats.partPulse(pair2, 2)),

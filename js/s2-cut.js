@@ -229,7 +229,7 @@
     return K.say('w3Intro')
       .then(function () { return Flow.wait(SHORT); })
       .then(function () {
-        var acted = K.onPhrase('c1Ask', 'glowing dots', function () {
+        var acted = K.onPhrase('c1Ask', 'glowing dot', function () {
           return Promise.all([Flow.anim(Beats.dotIn(dots.top)), Flow.anim(Beats.dotIn(dots.foot))]).then(function () {
             Beats.dotCall(dots.top); Beats.dotCall(dots.foot);
           });
@@ -256,7 +256,7 @@
   function pageCut() {
     return Promise.resolve()
       .then(function () {
-        var acted = K.onPhrase('c3Snip', 'Snip', function () {
+        var acted = K.onPhrase('c3Snip', 'Cutting', function () {
           /* The learner's line is the cut: no scissors run down it again,
              the one shape just becomes two pieces, in the same frame. */
           return Promise.resolve()
@@ -521,7 +521,7 @@
         if (grids.length) K.quiet(Flow.anim(Beats.fadeTo(grids[0], 0, 0.4)));
         /* the answers make way, and the rule is set where they stood: plain
            text, no plate */
-        var acted = K.onPhrase('c7Right', 'Length', function () {
+        var acted = K.onPhrase('c7Right', 'length', function () {
           return K.choicesToLine(T('c7Card'));
         });
         return Promise.all([K.say('c7Right', 'happy'), acted]);

@@ -100,7 +100,7 @@
 
   /* ---- 1. guided: 4 x 3 --------------------------------------------------- */
   function q1() {
-    var k = 58;
+    var k = 64;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [4, 0], [5.5, 3], [1.5, 3]], k, 188);
     var A = pts[0], B = pts[1], D = pts[3];
@@ -189,7 +189,7 @@
 
   /* ---- 2. solo: the base on top, 8 x 5 --------------------------------------- */
   function q2() {
-    var k = 42;
+    var k = 46;
     var g = P.el('g', {}, group);
     var pts = place([[1.5, 0], [9.5, 0], [8, 5], [0, 5]], k);
     var A = pts[0], C = pts[2], D = pts[3];
@@ -216,7 +216,7 @@
      sqrt(8² - 6²) across: 12 x 6 = 72 = 8 x 9, and the height to the 8 cm
      side from D lands on that side, just above B. */
   function q3() {
-    var k = 27, run = Math.sqrt(64 - 36), rise = 6;
+    var k = 30, run = Math.sqrt(64 - 36), rise = 6;
     var g = P.el('g', {}, group);
     var spec = [[0, 0], [12, 0], [12 + run, rise], [run, rise]];
     var pts = place(spec, k);
@@ -241,7 +241,7 @@
 
   /* ---- 4. the area given: 40 / 8 ------------------------------------------- */
   function q4() {
-    var k = 42;
+    var k = 45;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [8, 0], [10, 5], [2, 5]], k, 190);
     var A = pts[0], B = pts[1], D = pts[3];
@@ -274,7 +274,7 @@
 
   /* ---- 5. the garden bed: 9 x 4 ---------------------------------------------- */
   function q5() {
-    var k = 40;
+    var k = 43;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [9, 0], [11, 4], [2, 4]], k);
     var A = pts[0], B = pts[1], D = pts[3];
@@ -310,7 +310,7 @@
 
   /* ---- 6. three measurements, two needed: 6 x 3 ------------------------------ */
   function q6() {
-    var k = 42;
+    var k = 46;
     var g = P.el('g', {}, group);
     var pts = place([[0, 0], [6, 0], [10, 3], [4, 3]], k);
     var A = pts[0], B = pts[1], C = pts[2];

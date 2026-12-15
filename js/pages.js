@@ -178,10 +178,10 @@
     if (text && typeof text === 'object') return text;
     return { text: String(text), vo: null };
   }
-  function hear(key) {
+  function hear(key, onStart) {
     if (!key || !global.I18n || Flow.isFast()) return Promise.resolve(false);
     var done = false, ok = false;
-    quiet(global.I18n.say(key)).then(function (r) { done = true; ok = r; }, function () { done = true; });
+    quiet(global.I18n.say(key, null, onStart)).then(function (r) { done = true; ok = r; }, function () { done = true; });
     function heard() {
       if (Flow.isFast()) { global.I18n.stop(); return false; }
       if (done) return ok;
@@ -190,6 +190,24 @@
     return heard();
   }
   function voiceOf(line) { return line.vo ? hear(line.vo) : Promise.resolve(false); }
+  /* The line's clip set going, and `start`: the moment its first sample is
+     HEARD. Words are put on screen from that moment, not from the call, so
+     a clip that starts late (decoding, a waking player, the sound card's
+     own delay) never trails its words. A clip that has not started after
+     START_MAX is given up on: the words go ahead on their own. */
+  var START_MAX = 900;
+  function voiceStart(line) {
+    if (!line.vo || !global.I18n || Flow.isFast()) return { heard: Promise.resolve(false), start: Promise.resolve() };
+    var resolveStart;
+    var start = new Promise(function (r) { resolveStart = r; });
+    var heard = quiet(hear(line.vo, function (at) {
+      if (!at) return resolveStart();
+      setTimeout(resolveStart, Math.max(0, at - performance.now()));
+    }));
+    heard.then(function () { resolveStart(); }, function () { resolveStart(); });
+    setTimeout(function () { resolveStart(); }, START_MAX);
+    return { heard: heard, start: start };
+  }
 
   /* A line on its recording's clock (see the circle game's pages.js). */
   var keyOfText = null, patterns = null;
@@ -284,9 +302,10 @@
       if (mine !== speaking) return;
       M.set(dom.promptLine, { clearProps: 'opacity,transform,filter' });
       mascot.state(mood || 'talking');
-      var heard = quiet(voiceOf(line));
-      var said = sayInHeader(line);
-      return Promise.all([said, heard, along ? along(line) : null]);
+      var v = voiceStart(line);
+      return v.start.then(function () {
+        return Promise.all([sayInHeader(line), v.heard, along ? along(line) : null]);
+      });
     }).then(function () {
       if (mine === speaking) mascot.settle();
     });
@@ -335,8 +354,10 @@
     var reveal = sayPrompt.reserve(line);
     return mascotJumpIn().then(function () {
       mascot.state(mood || 'talking');
-      var heard = quiet(voiceOf(line));
-      return Promise.all([reveal(), heard, along ? along(line) : null]);
+      var v = voiceStart(line);
+      return v.start.then(function () {
+        return Promise.all([reveal(), v.heard, along ? along(line) : null]);
+      });
     });
   }
 
@@ -409,9 +430,10 @@
         if (mine !== speaking) return;
         M.set(dom.promptLine, { clearProps: 'opacity,transform,filter' });
         mascot.state(mood || 'talking');
+        var v = voiceStart(line);
+        return v.start.then(function () {
         var t0 = performance.now();
         began(line.text);
-        var heard2 = quiet(voiceOf(line));
         var typed = split.reduce(function (chain, s, i) {
           return chain.then(function () {
             if (mine !== speaking) return;
@@ -428,7 +450,8 @@
             });
           });
         }, Promise.resolve());
-        return Promise.all([typed, heard2, acting]);
+        return Promise.all([typed, v.heard, acting]);
+        });
       }).then(function () { if (mine === speaking) mascot.settle(); });
     });
   }
@@ -538,9 +561,11 @@
       if (mine !== speaking || perch !== P) return;
       tint(P, verdict);
       mascot.state(mood || 'talking');
+      var v = fast ? { heard: null, start: Promise.resolve() } : voiceStart(line);
+      return v.start.then(function () {
+      if (mine !== speaking || perch !== P) return v.heard;
       var t0 = performance.now();
       began(line.text);
-      var heard = fast ? null : quiet(voiceOf(line));
       var w = 0;
       var typed = parts.reduce(function (chain, s, i) {
         var n = (s.match(/\S+\s*/g) || []).length;
@@ -559,7 +584,8 @@
           });
         });
       }, Promise.resolve());
-      return Promise.all([typed, heard]);
+      return Promise.all([typed, v.heard]);
+      });
     }).then(function () { if (mine === speaking) mascot.settle(); });
   }
   function perchVoice(key) {
@@ -1059,16 +1085,16 @@
         mascot.state('talking');
         Beats.bubbleArm(dom.bubble);
         var hello = keyed('p01Hey');
-        var heard = quiet(voiceOf(hello));
-        var said = sayBubble(hello);
+        var v = voiceStart(hello);
+        var reveal = sayBubble.reserve(hello);
         Beats.bubbleIn(dom.bubble);
-        return Promise.all([said, heard]);
+        return v.start.then(function () { return Promise.all([reveal(), v.heard]); });
       })
       .then(function () { return Flow.wait(BEAT); })
       .then(function () {
         var warm = keyed('p02Warm');
-        var heard = quiet(voiceOf(warm));
-        return Promise.all([sayBubble(warm), heard]);
+        var v = voiceStart(warm);
+        return v.start.then(function () { return Promise.all([sayBubble(warm), v.heard]); });
       })
       .then(function () { mascot.settle(); return Flow.wait(SHORT); })
       .then(function () { return handOver(dom.nextBtn); });
@@ -1135,10 +1161,10 @@
             .then(function () {
               mascot.state('talking');
               if (!i) Beats.bubbleArm(dom.bubble);
-              var heard = quiet(voiceOf(line));
-              var said = sayBubble(line);
+              var v = voiceStart(line);
+              var reveal = sayBubble.reserve(line);
               if (!i) Beats.bubbleIn(dom.bubble);
-              return Promise.all([said, heard]);
+              return v.start.then(function () { return Promise.all([reveal(), v.heard]); });
             });
         }, Promise.resolve());
       });

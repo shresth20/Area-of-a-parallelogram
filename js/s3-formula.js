@@ -34,10 +34,10 @@
      same line so their heights read level. Once the bird perches on the
      right half, the rectangle is asked about from the left: its left side
      at RECT_LEFT, where the parallelogram's stood. */
-  var KF = 48;
+  var KF = 53;
   var BOTTOM = 270;
-  var PARA_O = { x: 64, y: BOTTOM };
-  var RECT_X = 560;            /* the rectangle's left side                       */
+  var PARA_O = { x: 30, y: BOTTOM };
+  var RECT_X = 505;            /* the rectangle's left side                       */
   var RECT_LEFT = PARA_O.x;    /* ...and where it is asked about                  */
   var COPY_ALPHA = 0.5;        /* the light copy that becomes the rectangle       */
 

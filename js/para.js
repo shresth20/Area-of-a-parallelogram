@@ -386,7 +386,7 @@
      in cm, its height's foot at (2, 0), so the cut triangle is A, D and that
      foot. MAIN.k is figure units per cm when it stands alone in the middle
      of the board; mainPts(origin, k) places it anywhere. */
-  var MAIN = { cm: [[0, 0], [6, 0], [8, 3], [2, 3]], k: 56, origin: { x: 276, y: 294 }, footCm: [2, 0] };
+  var MAIN = { cm: [[0, 0], [6, 0], [8, 3], [2, 3]], k: 62, origin: { x: 252, y: 303 }, footCm: [2, 0] };
   function mainPts(origin, k) { return cm(MAIN.cm, origin || MAIN.origin, k || MAIN.k); }
 
   global.Para = {

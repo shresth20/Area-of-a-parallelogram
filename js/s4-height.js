@@ -161,8 +161,8 @@
       })
       /* each line lit, and its number popped in, as that number is said */
       .then(function () {
-        var named = [0, 1, 2].map(function (i) {
-          return K.onPhrase('h1Lines', (i + 1) + '.', function () { return lightOne(i); });
+        var named = ['Line one', 'line two', 'line three'].map(function (word, i) {
+          return K.onPhrase('h1Lines', word, function () { return lightOne(i); });
         });
         return Promise.all([K.say('h1Lines')].concat(named));
       })
@@ -211,7 +211,7 @@
       .then(function () {
         card = cardAt('h1Card');
         /* "line 2": the other numbers go, the other lines step back */
-        var others = K.onPhrase('h1Right', 'line 2', function () {
+        var others = K.onPhrase('h1Right', 'Line two', function () {
           return Promise.all([
             Flow.anim(Beats.labelsOut([tags[0].g, tags[2].g])),
             Flow.anim(Beats.fadeTo([s.sides[3], diag], 0.25, 0.4))
@@ -313,10 +313,10 @@
       /* first the old height goes away; then the word "base" floats from
          the bottom to the slanting side, and the ink of the base goes with it */
       .then(function () {
-        var gone = K.onPhrase('h2Swap', 'goes away', function () {
+        var gone = K.onPhrase('h2Swap', 'slanting side', function () {
           return Flow.anim(Beats.fadeTo([hgt.line, hgt.ra, fig.hLbl], 0, 0.6));
         });
-        var moved = K.onPhrase('h2Swap', 'base moves', function () {
+        var moved = K.onPhrase('h2Swap', 'now our base', function () {
           s.sides[0].classList.remove('is-base');
           s.sides[1].classList.remove('is-slant', 'is-right');
           s.sides[1].classList.add('is-base');
@@ -326,7 +326,7 @@
       })
       /* "a new height": drawn from the top corner down to the new base */
       .then(function () {
-        var drawn = K.onPhrase('h2Draw', 'new height', function () {
+        var drawn = K.onPhrase('h2Draw', 'perpendicular height', function () {
           return Flow.anim(Beats.dashedIn(hgt2.line, 0.8))
             .then(function () { return Flow.anim(Beats.growLine(hgt2.ra, 0.3)); })
             .then(function () { return Flow.anim(Beats.labelIn(hLbl)); });
@@ -370,11 +370,14 @@
       /* the sequence plays on: the base extends, the height draws, the
          marker pulses, the takeaway writes in -- as the bird says it */
       .then(function () {
-        card = cardAt('h3Card');
-        var act1 = K.onPhrase('h3Say', 'outside', function () {
+        /* the takeaway in two short lines, one at a time: the first as the
+           height lands, the second once the bird has finished saying it */
+        card = cardAt('h3Card1', { cls: 'card--formula card--line' });
+        card.next = card.card.row(T('h3Card2'), 'is-result');
+        var act1 = K.onPhrase('h3Say', 'Extend', function () {
           return Flow.anim(Beats.dashedIn(hgt.ext, 0.4));
         });
-        var act2 = K.onPhrase('h3Say', 'stretch', function () {
+        var act2 = K.onPhrase('h3Say', 'the height meets', function () {
           return Flow.anim(Beats.dashedIn(hgt.line, 0.5))
             .then(function () { return Flow.anim(Beats.labelIn(hLbl)); })
             .then(function () { return Flow.anim(Beats.growLine(hgt.ra, 0.3)); })
@@ -383,6 +386,8 @@
         });
         return Promise.all([K.say('h3Say'), act1, act2]);
       })
+      .then(function () { return Flow.wait(SHORT); })
+      .then(function () { return card.next.show(); })
       .then(function () { return Flow.wait(BEAT); })
       .then(function () { return K.say('h3Tap'); })
       .then(function () {

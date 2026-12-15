@@ -22,7 +22,7 @@
   var K = Pages.kit;
   function T(k, r) { return global.T ? global.T(k, r) : k; }
   var BEAT = K.BEAT;
-  var KS = 50, BASE = 6, H = 3, MAX = 4;
+  var KS = 56, BASE = 6, H = 3, MAX = 4;
   /* the base centred on the board, set low enough to leave the formula
      the room over the top edge */
   var ORIGIN = { x: 500 - BASE / 2 * KS, y: 300 };
@@ -323,11 +323,11 @@
          "same base", the 3 cm on "same height", the answer on "same area" */
       .then(function () {
         disarm();
-        var base = K.onPhrase('s2Right', 'Same base', function () { return carry(baseLbl, slotB, 'is-teal'); });
-        var height = K.onPhrase('s2Right', 'same height', function () {
+        var base = K.onPhrase('s2Right', 'base and', function () { return carry(baseLbl, slotB, 'is-teal'); });
+        var height = K.onPhrase('s2Right', 'height remain', function () {
           return base.then(function () { return carry(hgt.label, slotH, 'is-orange'); });
         });
-        var area = K.onPhrase('s2Right', 'same area', function () {
+        var area = K.onPhrase('s2Right', 'area remains', function () {
           return height.then(function () { return Flow.anim(total()); })
             .then(function () { return Flow.anim(Beats.emphasise(formula.el)); });
         });

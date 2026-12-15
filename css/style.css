@@ -60,7 +60,9 @@
   --pg-orange:      #FFA03C;   /* the height, the cut triangle               */
   --pg-orange-deep: #E07E22;
   --pg-purple:      #C98CFF;   /* a slanting side                            */
-  --pg-grey:        #A9BBDD;   /* a diagonal, a neutral line                 */
+  --pg-grey:        #FFE45C;   /* a diagonal, a neutral line: a light lemon,
+                                  clear on the sky-blue fill and the navy
+                                  (the name kept: the classes still say grey) */
   --pg-green:       #7CE08A;   /* the garden bed                             */
   --pg-green-deep:  #3DAE5A;
   --pg-soil:        #B97A4A;
@@ -638,7 +640,8 @@ body {
   --bub-tail-x: calc(var(--bub-u) * .78);
   --note-edge: var(--bubble-rim);
   --bub-tip-x: 66%;
-  --bub-tip-y: 86%;   /* the tail's tip, just clear of the helmet's rim */
+  --bub-tip-y: 90%;   /* the tail's tip, clear of the helmet's rim even at
+                         the top of the bird's drift (rim ~83%, drift 3.4%) */
 
   position: absolute;
   left: calc(var(--bub-tip-x) - 4px - .815em);
@@ -668,7 +671,13 @@ body {
    block beside the bird instead of one line across the frame. */
 .bubble.bubble--wrap { max-width: 18em; }
 .bubble.bubble--wrap .type,
-.bubble.bubble--wrap .type-ghost { white-space: pre-wrap; text-wrap: balance; }
+.bubble.bubble--wrap .type-ghost { white-space: pre-wrap; }
+/* Balanced on the wrapper (the ghost's block container) AND the live line:
+   balance on the inline ghost alone does nothing, so the ghost broke
+   greedily and wide, the box was fitted to it, and the balanced live text
+   left a band of empty space down the right. */
+.bubble.bubble--wrap .type-wrap,
+.bubble.bubble--wrap .type { text-wrap: balance; }
 .bubble .type-wrap { display: inline-block; vertical-align: top; }
 .bubble-tail {
   position: absolute;
@@ -745,7 +754,7 @@ body {
    A thin rim deepening toward the foot, a fill that deepens to the tail's
    colour, a bevel, a gloss and side shading on the face, and lifted off the
    sky by soft drop-shadows that follow the card-and-tail silhouette. The
-   tail's tip lands 66% across, 21% down the bird, as in the circle game,
+   tail's tip lands 66% across, 10% down the bird (just over the helmet), as in the circle game,
    and the card runs right from there to the pane's reach. Tinted by a verdict -- green
    for a right answer, red for a wrong one. */
 @property --perch-rim   { syntax: '<color>'; inherits: true; initial-value: #3FE3FF; }
@@ -764,7 +773,7 @@ body {
   --note-edge: var(--perch-rim);
   --perch-set-back: calc(var(--perch-border) + var(--perch-tail-left) + var(--perch-tail-w) * 2 / 44);
   --bub-tip-x: calc(var(--perch-tip-x) * 100%);
-  --bub-tip-y: 79%;
+  --bub-tip-y: 90%;   /* above the helmet, as the centre-stage bubble's */
   left: calc(var(--bub-tip-x) - var(--perch-set-back));
   bottom: calc(var(--bub-tip-y) + var(--perch-tail-w) * 34 / 44);
   width: max-content;

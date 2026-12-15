@@ -25,10 +25,14 @@
  *
  *   GameAudio.load(url)            -> Promise<bool>: the clip is here
  *   GameAudio.play(url, {volume, rate, keep})
- *                                   -> { done: Promise<bool>, stop() }
+ *                                   -> { done: Promise<bool>, started: Promise<number|false>, stop() }
  *                                      done: true when it ran to its end,
  *                                      false when it could not play or
  *                                      was stopped
+ *                                      started: the performance.now() at
+ *                                      which the first sample is heard
+ *                                      (output latency included), or false
+ *                                      when it never started
  *   GameAudio.warm(url)            -> decode ahead of time
  *
  * Load order: before js/i18n.js and js/animations.js
@@ -278,14 +282,16 @@ var GameAudio = (function (global) {
 
   /* ---- playing ---------------------------------------------------------- */
   function silent() {
-    return { done: Promise.resolve(false), stop: function () {} };
+    return { done: Promise.resolve(false), started: Promise.resolve(false), stop: function () {} };
   }
 
   function playBuffer(url, o) {
-    var source = null, gain = null, cut = false, resolveDone;
+    var source = null, gain = null, cut = false, resolveDone, resolveStart;
     var done = new Promise(function (r) { resolveDone = r; });
+    var started = new Promise(function (r) { resolveStart = r; });
     var settled = false;
     function settle(ok) {
+      resolveStart(false);
       if (settled) return;
       settled = true;
       if (source) { source.onended = null; try { source.disconnect(); } catch (e) {} }
@@ -300,6 +306,7 @@ var GameAudio = (function (global) {
         /* here but would not decode: let a player try this one clip */
         var h = playElement(url, o);
         handle.stop = function () { cut = true; h.stop(); };
+        h.started.then(resolveStart);
         return h.done.then(settle);
       }
       if (!live) return settle(false);
@@ -313,9 +320,14 @@ var GameAudio = (function (global) {
       gain.connect(out);
       source.onended = function () { settle(!cut); };
       source.start(0);
+      /* heard once it has gone through the output: the sound card's own
+         delay, large on Bluetooth, is added to now */
+      var lag = (c.outputLatency || 0) + (c.baseLatency || 0);
+      resolveStart(performance.now() + lag * 1000);
     });
     var handle = {
       done: done,
+      started: started,
       stop: function () {
         if (cut) return;
         cut = true;
@@ -328,19 +340,24 @@ var GameAudio = (function (global) {
 
   function playElement(url, o) {
     var a = element(url);
-    var settled = false, resolveDone;
+    var settled = false, resolveDone, resolveStart;
     var done = new Promise(function (r) { resolveDone = r; });
+    var started = new Promise(function (r) { resolveStart = r; });
     function settle(ok) {
+      resolveStart(false);
       if (settled) return;
       settled = true;
       a.removeEventListener('ended', onEnd);
       a.removeEventListener('error', onErr);
+      a.removeEventListener('playing', onPlaying);
       resolveDone(ok);
     }
     function onEnd() { settle(true); }
     function onErr() { settle(false); }
+    function onPlaying() { resolveStart(performance.now()); }
     a.addEventListener('ended', onEnd);
     a.addEventListener('error', onErr);
+    a.addEventListener('playing', onPlaying);
     try {
       a.volume = o.volume != null ? o.volume : 1;
       a.playbackRate = o.rate || 1;
@@ -350,6 +367,7 @@ var GameAudio = (function (global) {
     } catch (e) { settle(false); }
     return {
       done: done,
+      started: started,
       stop: function () {
         if (settled) return;
         try { a.pause(); a.currentTime = 0; } catch (e) {}

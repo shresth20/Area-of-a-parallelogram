@@ -31,12 +31,12 @@
 
   /* The shape drawn in the middle of the board: MAIN (8 cm wide with its
      slant, 3 cm high) at KS units per cm, its box centred on (500, MID_Y). */
-  var KS = 50;
+  var KS = 56;
   var MID_Y = 200;
   var ORIGIN = { x: 500 - 4 * KS, y: MID_Y + 1.5 * KS };
   /* Where it goes once named: the left half of the board (figure units),
      under the formula. The bird's perch takes the right half. */
-  var LEFT_BOX = { x0: 24, x1: 476, y0: 84, y1: 364 };
+  var LEFT_BOX = { x0: 12, x1: 508, y0: 84, y1: 364 };
   var NAME_GAP = 0.45;        /* s between one name and the next           */
 
   /* the three answers, and the part of the figure each one names */
