@@ -10,12 +10,12 @@
  *      until it meets the height; the right one is answered, then Next
  *   2. a slanting side made the base -- the old height fades away first,
  *      the word "base" floats from the bottom to the slanting side, a new
- *      height draws at a right angle to it, and the rule is said: the
- *      height is always perpendicular to the base
+ *      height draws at a right angle to it, and the rule is said (in the
+ *      header only): the height is always perpendicular to the base
  *   3. a wider parallelogram whose height lands outside: after its title
  *      line the sequence plays on by itself, no Continue (the base extended,
- *      dotted; the height drawn; the marker), then a quick check: tap the
- *      height
+ *      dotted; the height drawn; the marker), the takeaway said in one
+ *      short line in the header, then a quick check: tap the height
  * ========================================================================== */
 (function (global) {
   'use strict';
@@ -152,16 +152,16 @@
       })
       .then(function () { return Flow.anim(Beats.labelIn(baseLbl)); })
       .then(function () { return Flow.wait(SHORT); })
-      /* "three lines": the height and the diagonal draw in beside the side */
+      /* "3 lines": the height and the diagonal draw in beside the side */
       .then(function () {
-        var drawn = K.onPhrase('h1Ask', 'three lines', function () {
+        var drawn = K.onPhrase('h1Ask', '3 lines', function () {
           return Promise.all([Flow.anim(Beats.dashedIn(hgt.line, 0.5)), Flow.wait(160).then(function () { return Flow.anim(Beats.dashedIn(diag, 0.6)); })]);
         });
         return Promise.all([K.say('h1Ask'), drawn]);
       })
       /* each line lit, and its number popped in, as that number is said */
       .then(function () {
-        var named = ['Line one', 'line two', 'line three'].map(function (word, i) {
+        var named = ['Line 1', 'line 2', 'line 3'].map(function (word, i) {
           return K.onPhrase('h1Lines', word, function () { return lightOne(i); });
         });
         return Promise.all([K.say('h1Lines')].concat(named));
@@ -210,8 +210,8 @@
       /* the answer said, in one sentence, with the right angle it makes */
       .then(function () {
         card = cardAt('h1Card');
-        /* "line 2": the other numbers go, the other lines step back */
-        var others = K.onPhrase('h1Right', 'Line two', function () {
+        /* "Line 2": the other numbers go, the other lines step back */
+        var others = K.onPhrase('h1Right', 'Line 2', function () {
           return Promise.all([
             Flow.anim(Beats.labelsOut([tags[0].g, tags[2].g])),
             Flow.anim(Beats.fadeTo([s.sides[3], diag], 0.25, 0.4))
@@ -282,7 +282,6 @@
     var nBC = s.outward(1);
     var baseTo = P.add(s.mid(1), P.mul(nBC, 44));
     var baseVia = P.add(B, { x: 130, y: 36 });
-    var card = null;
     return K.say('h2Ask')
       /* "the highlighted slanting side": it takes the slant's ink and
          breathes as it is said */
@@ -333,19 +332,18 @@
         });
         return Promise.all([K.say('h2Draw'), drawn]);
       })
-      /* "perpendicular": the right angle it makes, and the rule written in */
+      /* "perpendicular": the right angle it makes. The rule is said in the
+         header only -- not written again under the figure. */
       .then(function () {
-        card = cardAt('h2Card', { cls: 'card--formula card--line' });
         var acted = K.onPhrase('h2Right', 'perpendicular', function () {
-          return Promise.all([Flow.anim(popAt(hgt2.ra, f2)), Flow.anim(glowBreath(h2Glow, 1))])
-            .then(function () { return card.show(); });
+          return Promise.all([Flow.anim(popAt(hgt2.ra, f2)), Flow.anim(glowBreath(h2Glow, 1))]);
         });
         return Promise.all([K.say('h2Right', 'happy'), acted]);
       })
       .then(function () { return Flow.wait(SHORT); })
       .then(function () { return K.handOver(); })
-      .then(function () { return Promise.all([Flow.anim(Beats.cardOut(card.card.el)), Flow.anim(Beats.clearFigure([g]))]); })
-      .then(function () { drop(card.card.el); if (g.parentNode) g.parentNode.removeChild(g); });
+      .then(function () { return Flow.anim(Beats.clearFigure([g])); })
+      .then(function () { if (g.parentNode) g.parentNode.removeChild(g); });
   }
 
   /* ---- page 3: the height outside ----------------------------------------------- */
@@ -358,7 +356,6 @@
     var baseLbl = P.label(g, T('lblBaseLower'), { cls: 'is-teal is-italic', at: { x: P.mid(A, B).x, y: A.y + 26 } });
     var hgt = P.height(g, C, A, B, { ext: true, raCls: 'is-orange', hit: true });
     var hLbl = P.label(g, T('lblHeightLower'), { cls: 'is-orange is-italic', at: { x: C.x + 14, y: P.mid(C, hgt.foot).y }, anchor: 'start' });
-    var card = null;
     return K.lineAway()
       .then(function () {
         return Flow.anim(Beats.drawShape(s, { time: 1.2 }));
@@ -368,12 +365,8 @@
       /* no Continue here: after a beat the page turns by itself */
       .then(function () { return K.autoTurn(BEAT); })
       /* the sequence plays on: the base extends, the height draws, the
-         marker pulses, the takeaway writes in -- as the bird says it */
+         marker pulses -- as the bird says it */
       .then(function () {
-        /* the takeaway in two short lines, one at a time: the first as the
-           height lands, the second once the bird has finished saying it */
-        card = cardAt('h3Card1', { cls: 'card--formula card--line' });
-        card.next = card.card.row(T('h3Card2'), 'is-result');
         var act1 = K.onPhrase('h3Say', 'Extend', function () {
           return Flow.anim(Beats.dashedIn(hgt.ext, 0.4));
         });
@@ -381,13 +374,19 @@
           return Flow.anim(Beats.dashedIn(hgt.line, 0.5))
             .then(function () { return Flow.anim(Beats.labelIn(hLbl)); })
             .then(function () { return Flow.anim(Beats.growLine(hgt.ra, 0.3)); })
-            .then(function () { return Flow.anim(Beats.partPulse(hgt.ra, 1, 0.8)); })
-            .then(function () { return card.show(); });
+            .then(function () { return Flow.anim(Beats.partPulse(hgt.ra, 1, 0.8)); });
         });
         return Promise.all([K.say('h3Say'), act1, act2]);
       })
       .then(function () { return Flow.wait(SHORT); })
-      .then(function () { return card.next.show(); })
+      /* the takeaway, in one short line in the header above the figure (not
+         a caption under it), the marker pulsing as "perpendicular" is said */
+      .then(function () {
+        var marked = K.onPhrase('h3Rule', 'perpendicular', function () {
+          return Flow.anim(Beats.partPulse(hgt.ra, 1, 0.8));
+        });
+        return Promise.all([K.say('h3Rule'), marked]);
+      })
       .then(function () { return Flow.wait(BEAT); })
       .then(function () { return K.say('h3Tap'); })
       .then(function () {
@@ -406,9 +405,7 @@
       })
       .then(function () { hgt.line.classList.remove('is-right'); hgt.line.classList.add('is-lit'); return K.say('h3Right', 'happy'); })
       .then(function () { return Flow.wait(SHORT); })
-      .then(function () { return K.handOver(); })
-      .then(function () { return Flow.anim(Beats.cardOut(card.card.el)); })
-      .then(function () { drop(card.card.el); });
+      .then(function () { return K.handOver(); });
   }
 
   function sceneHeight() {

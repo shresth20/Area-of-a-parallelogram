@@ -36,8 +36,9 @@
 
   /* The astronaut rig: same clip names, same 512px cells, same grids and
      same centred pivot as the original Swiftee sheets, so only the folder
-     changes. The previous rig is still in assets/swiftee-assets/ -- point
-     BASE back there to swap the costume back. */
+     changes. The previous rig was assets/swiftee-assets/ (removed from the
+     folder; restore it from git history and point BASE back there to swap
+     the costume back). */
   var BASE = 'assets/astronaut-swiftee-assets/spritesheets/2x/swiftee_';
   var STABLE = 'assets/astronaut-swiftee-assets/spritesheets/stable/swiftee_';
   var SUFFIX = '@2x.webp';

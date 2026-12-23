@@ -1,6 +1,6 @@
 /* ==========================================================================
    Area of a Parallelogram -- base layer: the space theme
-   A night sky over a moon base (assets/images/bg.png) with a holo console
+   A night sky over a moon base (assets/images/bg.webp) with a holo console
    floating on it, Swiftee on the header or beside the figure, stars behind.
    Every colour below is a token; no scene writes a raw hex value.
    ========================================================================== */
@@ -125,7 +125,7 @@
   --font-display: "Baloo 2", system-ui, sans-serif;
   --font-body: "Baloo 2", system-ui, sans-serif;
 
-  --art-page: url("../assets/images/bg.png");
+  --art-page: url("../assets/images/bg.webp");
 
   /* ---- stacking ---------------------------------------------------------- */
   --z-stars: 0;
@@ -603,7 +603,7 @@ body {
      That art covers the whole window (body, center / cover) while the
      frame is a centred 16:9 box, so the ground sits at a different height
      in the frame for every window shape -- worked out here from:
-       --art-ratio   the art's height / width (bg.png is 1672 x 941)
+       --art-ratio   the art's height / width (bg.webp is 1672 x 941)
        --ground-y    the ground line, as a fraction of the art's height
        --foot-pad    the sprite's clear space under its feet, x frame height
      The ground is held inside the window, for a very wide one that crops it. */

@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Welcome -- assets/images/welcome.png, as it is, with life laid over it
+   Welcome -- assets/images/welcome.webp, as it is, with life laid over it
    (js/welcome.js). The art box always keeps the picture's own shape
    (1670 x 941), so every layer placed in % of it lands on the same pixel.
    ========================================================================== */
 .welcome {
-  --art-welcome: url("../assets/images/welcome.png");
+  --art-welcome: url("../assets/images/welcome.webp");
   --art-ratio: 1.7747;                        /* 1670 / 941 */
   /* fill the screen; crop the sides at most 12.5% (then letterbox), and
      crop more off the top than the bottom so the bird keeps its feet */

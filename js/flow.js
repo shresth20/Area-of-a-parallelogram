@@ -206,10 +206,9 @@
     token: function () { return token; }
   };
 
-  /* motion.js scales every duration it is asked for through these two. */
+  /* motion.js scales every duration it is asked for through this. */
   if (global.Motion) {
     global.Motion.bind({
-      token: function () { return token; },
       fast: function () { return fast; }
     });
   }

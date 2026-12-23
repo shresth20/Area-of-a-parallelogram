@@ -1,7 +1,7 @@
 /* ==========================================================================
  * welcome.js -- the welcome picture, brought to life
  * --------------------------------------------------------------------------
- * The welcome screen IS assets/images/welcome.png, untouched. Nothing here
+ * The welcome screen IS assets/images/welcome.webp, untouched. Nothing here
  * redraws it: every effect is either a piece of that same picture lined up
  * exactly on itself (the bird, its "!" marks) and moved a hair, or a glint
  * laid over something the picture already has (its stars, its title plate,
@@ -20,7 +20,7 @@
   'use strict';
 
   var gsap = global.gsap;
-  var IW = 1670, IH = 941;                       /* welcome.png, in px     */
+  var IW = 1670, IH = 941;                       /* welcome.webp, in px     */
 
   /* ---- where things are in the picture (px) ----------------------------- */
   var BIRD  = { box: [150, 440, 625, 915], feet: [377, 870] };
