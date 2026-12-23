@@ -8,8 +8,8 @@
  *   - under it, centred in the right half, the answer line comes up:
  *     "Area = [ ] cm²";
  *   - pressing the box opens the number pad beside the bird -- the keys
- *     (0 two wide, backspace beside it) and the check button; a hand taps
- *     the box if it is left alone;
+ *     (0 two wide, backspace beside it) and the check button; no hand is
+ *     shown on the pad (the box breathes while it waits to be pressed);
  *   - Check. A wrong number turns the box amber and shakes it, the bubble
  *     turns amber with the reason -- the slip the storyboard names for that
  *     number, or the general one -- and the keys wait until it is said; the
@@ -20,11 +20,12 @@
  *     written out. Then Next, and the next question opens the same way.
  *   1. guided: tap the base, tap its height (each lands under the bird),
  *      then 4 x 3
- *   2. solo: the base on top, 8 x 3
+ *   2. solo: the base on top, 8 x 5
  *   3. the slanting side as the base: 8 x 6 (not 12 x 6)
  *   4. the area given, the height asked for: 40 / 8
  *   5. a garden bed in metres: 9 x 4
- *   6. three measurements, two needed: 6 x 3 (not 6 x 5)
+ *   6. three measurements, two needed: base 6, height 3, slanting side 5:
+ *      6 x 3 (not 6 x 5)
  * ========================================================================== */
 (function (global) {
   'use strict';
@@ -72,7 +73,7 @@
   function askNumber(q, g, s) {
     var pad = W.keypad(K.perchRoot(), {
       label: T(q.label || 'lblAreaEq'), unit: T(q.unit || 'unitCm2'), answer: q.answer,
-      check: T(q.check || 'btnCheckArea'), max: 3, nudgeAfter: K.NUDGE_AFTER,
+      check: T(q.check || 'btnCheckArea'), max: 3,
       onWrong: function (v, tries) { return q.feedback(v, tries); }
     });
     layerNodes.push(pad.el, pad.pad);
@@ -316,7 +317,9 @@
     var A = pts[0], B = pts[1], C = pts[2];
     var s = P.build(g, pts, {});
     s.sides[0].classList.add('is-base');
-    var hgt = P.height(g, C, A, B, { ext: true, raCls: 'is-orange', label: cm(5), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
+    /* the height is 3 cm (the shape rises 3); the slanting side is 5 cm --
+       the two never share a length */
+    var hgt = P.height(g, C, A, B, { ext: true, raCls: 'is-orange', label: cm(3), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
     var baseLbl = P.label(g, cm(6), { cls: 'is-teal', at: { x: P.mid(A, B).x, y: A.y + 26 } });
     var slantLbl = P.label(g, cm(5), { at: P.add(P.mid(B, C), { x: -36, y: -4 }) });
     return drawMarks(s, [baseLbl, slantLbl], hgt)

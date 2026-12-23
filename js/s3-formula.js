@@ -1,7 +1,7 @@
 /* ==========================================================================
  * s3-formula.js -- discovering the formula
  * --------------------------------------------------------------------------
- * Three pages:
+ * Two pages:
  *   1. the explanation, acted out as the bird says it -- the board is
  *      cleared and a new parallelogram is drawn on the left; a light copy of
  *      it slides to the right, its triangle is cut off and slides across,
@@ -9,14 +9,16 @@
  *      at a time, each lit and named the moment it is said:
  *        height (parallelogram)  =  breadth (rectangle)   -- orange
  *        base   (parallelogram)  =  length  (rectangle)   -- teal
+ *      Then the connection: both shapes glow as the bird says they have the
+ *      same area, and "length × breadth" is written inside the rectangle as
+ *      its area is recalled (stated, not asked: the cut section asked it).
  *      Next appears once it is all said.
  *   2. the area of the parallelogram -- the rectangle goes, the
  *      parallelogram stays on the left, and the bird perches on the right
  *      and asks in its bubble; three answers under it (shuffled). A wrong
  *      pick is answered in one short line (the bubble amber), the right one
- *      too (the bubble green); then Next.
- *   3. the area of the rectangle -- the parallelogram goes, the rectangle
- *      comes in on the left, and the bird asks again the same way; then
+ *      too (the bubble green), and "base × height" is written inside the
+ *      parallelogram where "length × breadth" stood in the rectangle; then
  *      Next, on to the height.
  * ========================================================================== */
 (function (global) {
@@ -31,22 +33,23 @@
   /* ---- the layout: both shapes larger than the cut left them ----------------
      The parallelogram A(0,0) B(6,0) C(8,3) D(2,3) cm on the left, the 6 by 3
      rectangle on the right, both at KF figure units per cm, standing on the
-     same line so their heights read level. Once the bird perches on the
-     right half, the rectangle is asked about from the left: its left side
-     at RECT_LEFT, where the parallelogram's stood. */
+     same line so their heights read level. */
   var KF = 53;
   var BOTTOM = 270;
   var PARA_O = { x: 30, y: BOTTOM };
   var RECT_X = 505;            /* the rectangle's left side                       */
-  var RECT_LEFT = PARA_O.x;    /* ...and where it is asked about                  */
   var COPY_ALPHA = 0.5;        /* the light copy that becomes the rectangle       */
+  var AREA_Y = BOTTOM - 36;    /* the area's words, inside each shape, low down   */
+  var AREA_GAP = 16;           /* from the "×" to the words either side of it     */
 
   var group = null;
   var para = null, rect = null, pts = null, rpts = null, F = null;
-  var paraG = null, copyG = null, rectG = null, rectGlow = null;
+  var paraG = null, copyG = null, rectG = null, rectGlow = null, paraGlow = null;
   var copyTri = null, cutLine = null, shiftX = 0, baseLen = 0;
   /* the four matching parts: { ink, glow, label, ra?, dashed? } */
   var part = {};
+  /* the area written inside each shape: [first word, "×", second word] */
+  var rectArea = null, paraArea = null;
 
   function build() {
     group = document.getElementById('figFormula');
@@ -56,6 +59,16 @@
      and out by opacity alone. */
   function glowAlong(host, a, b, cls) {
     return P.el('path', { 'class': 'pg__glowline ' + cls, d: P.seg(a, b) }, host);
+  }
+
+  /* An area written as two coloured words either side of a "×", centred on
+     cx at AREA_Y, built hidden: e.g. length × breadth, base × height. */
+  function areaWords(host, cx, first, second) {
+    return [
+      P.label(host, T(first.key), { cls: first.cls + ' is-italic', at: { x: cx - AREA_GAP, y: AREA_Y }, anchor: 'end' }),
+      P.label(host, T('lblTimes'), { at: { x: cx, y: AREA_Y } }),
+      P.label(host, T(second.key), { cls: second.cls + ' is-italic', at: { x: cx + AREA_GAP, y: AREA_Y }, anchor: 'start' })
+    ];
   }
 
   /* Everything the explanation shows, built hidden: the parallelogram, the
@@ -76,6 +89,8 @@
     baseLen = B.x - A.x;
     shiftX = RECT_X - F.x;
     para = P.build(paraG, pts, {});
+    paraGlow = P.el('path', { 'class': 'pg__outline', d: P.pathOf(pts) }, paraG);
+    paraGlow.style.filter = 'url(#partGlow)';
 
     /* the light copy: the piece that stays, and the triangle that moves */
     var rest = P.el('path', { 'class': 'pg__tri is-blue', d: P.pathOf([F, B, C, D]) }, copyG);
@@ -118,6 +133,15 @@
       ink: P.el('path', { 'class': 'pg__side is-orange', d: P.seg(rpts[2], rpts[1]) }, rectG),
       label: P.label(rectG, T('lblBreadth'), { cls: 'is-orange is-italic', at: { x: rpts[1].x + 14, y: midH }, anchor: 'start' })
     };
+
+    /* the areas, inside each shape: the rectangle's in the middle of it;
+       the parallelogram's between its dashed height and its right side, so
+       it clears the height and its name */
+    rectArea = areaWords(rectG, RECT_X + baseLen / 2,
+      { key: 'lblLength', cls: 'is-teal' }, { key: 'lblBreadth', cls: 'is-orange' });
+    var rightAt = B.x + (C.x - B.x) * (BOTTOM - AREA_Y) / (BOTTOM - C.y);
+    paraArea = areaWords(paraG, (F.x + rightAt) / 2,
+      { key: 'lblBaseLower', cls: 'is-teal' }, { key: 'lblHeightLower', cls: 'is-orange' });
   }
 
   /* The previous section's picture, taken away before the new one is drawn. */
@@ -245,6 +269,22 @@
         ]);
       })
       .then(function () { return Flow.anim(settle([part.base, part.length])); })
+      .then(function () { return Flow.wait(BEAT); })
+      /* the connection: "the same area" -- both outlines glow together */
+      .then(function () {
+        var same = K.onPhrase('f1Same', 'same area', function () {
+          return Promise.all([Flow.anim(Beats.glowOnce(paraGlow)), Flow.anim(Beats.glowOnce(rectGlow))]);
+        });
+        return Promise.all([K.say('f1Same'), same]);
+      })
+      .then(function () { return Flow.wait(BEAT); })
+      /* the rectangle's area recalled, and written inside it as it is said */
+      .then(function () {
+        var written = K.onPhrase('c7Reveal', 'length times breadth', function () {
+          return Flow.anim(Beats.labelsIn(rectArea, 0.16));
+        });
+        return Promise.all([K.say('c7Reveal'), written]);
+      })
       .then(function () { return Flow.wait(SHORT); })
       .then(function () { return K.handOver(); });
   }
@@ -283,10 +323,11 @@
     wrong: { f2OptA: 'f2WrongA', f2OptC: 'f2WrongC' },
     /* the slanting side picked: the real height is pointed at */
     hint: function (key) { return key === 'f2OptC' ? pointAt([part.height]) : null; },
+    /* the area written inside the parallelogram, as the rectangle's was */
     cheer: function () {
       var c = para.centre();
       K.burstAt(c.x, c.y);
-      return pointAt([part.base, part.height]);
+      return Promise.all([pointAt([part.base, part.height]), Flow.anim(Beats.labelsIn(paraArea, 0.16))]);
     }
   };
   function pageParaArea() {
@@ -298,38 +339,8 @@
       .then(function () { return K.handOver(); });
   }
 
-  /* ---- page 3: the area of the rectangle ------------------------------------ */
-  /* The rectangle, out of sight, carried to the left; then it rises into
-     view there and its outline glows once. */
-  function rectIn() {
-    var tl = M.timeline({ willChange: rectG, willChangeValue: 'transform, opacity' });
-    tl.set(rectG, { x: RECT_LEFT - RECT_X });
-    tl.fromTo(rectG, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: M.dur(0.5), ease: 'power2.out' });
-    tl.add(Beats.glowOnce(rectGlow), M.gap(0.3));
-    return tl;
-  }
-  var RECT_Q = {
-    ask: 'f3Ask',
-    opts: ['f3OptA', 'f3OptB', 'f3OptC'],
-    right: 'f3OptB',
-    say: 'f3Right',
-    wrong: { f3OptA: 'f3WrongA', f3OptC: 'f3WrongC' },
-    cheer: function () {
-      var c = rect.centre();
-      K.burstAt(c.x + RECT_LEFT - RECT_X, c.y);
-      return pointAt([part.length, part.breadth]);
-    }
-  };
-  function pageRectArea() {
-    return Promise.all([K.perchClear(), Flow.anim(Beats.clearFigure([paraG]))])
-      .then(function () { return Flow.anim(rectIn()); })
-      .then(function () { return askOnPerch(RECT_Q); })
-      .then(function () { return Flow.wait(SHORT); })
-      .then(function () { return K.handOver(); });
-  }
-
   function sceneFormula() {
-    return pageExplain().then(pageParaArea).then(pageRectArea);
+    return pageExplain().then(pageParaArea);
   }
 
   function parts() { return [group]; }
@@ -338,8 +349,9 @@
     group.classList.remove('is-live');
     group.textContent = '';
     para = null; rect = null; pts = null; rpts = null; F = null;
-    paraG = null; copyG = null; rectG = null; rectGlow = null; copyTri = null; cutLine = null;
+    paraG = null; copyG = null; rectG = null; rectGlow = null; paraGlow = null; copyTri = null; cutLine = null;
     part = {};
+    rectArea = null; paraArea = null;
   }
   /* A jump here: an empty board -- the first page draws its own figures. */
   function stage() {
