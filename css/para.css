@@ -211,6 +211,21 @@
 .pg__label.is-dim    { opacity: .35; }
 .pg__label.is-lit    { filter: drop-shadow(0 0 6px currentColor); }
 
+/* A formula in a box under its shape (js/s3-formula.js): a dark plate with a
+   lit rim in the shape's own colour, the words in their parts' colours. */
+.pg__fbox { opacity: 0; --c: var(--cyan); }
+.pg__fbox.is-violet { --c: var(--pg-violet-edge); }
+.pg__fbox-plate {
+  fill: var(--space-1);
+  stroke: var(--c);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--c) 55%, transparent)) drop-shadow(0 6px 8px var(--shadow-deep));
+}
+.pg__fbox .pg__label { --c: var(--ink); font-size: 28px; }
+.pg__fbox .pg__label.is-lime   { --c: var(--lime); }
+.pg__fbox .pg__label.is-teal   { --c: var(--pg-teal); }
+.pg__fbox .pg__label.is-orange { --c: var(--pg-orange); }
+
 /* The base's bracket under the shape, as the theme draws it, in the base's ink. */
 .pg__bracket {
   fill: none;

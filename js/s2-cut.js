@@ -19,8 +19,8 @@
  *   6. what is the area of this rectangle? -- three answers, shuffled
  *      after every wrong tap, with hints that deepen each time; once right,
  *      the rule is set as plain text where the answers stood
- * Then, on Continue, the rule and the names go; the next section clears the
- * rectangle and draws its own figures.
+ * Then, on Continue, the rule and the names go; the rectangle stays where it
+ * stands, and the next section carries it on (js/s3-formula.js).
  * ========================================================================== */
 (function (global) {
   'use strict';
@@ -226,7 +226,9 @@
   }
 
   function pageHeight() {
-    return K.say('w3Intro')
+    /* "the area": the shape's outline breathes as it is said */
+    var lit = K.onPhrase('w3Intro', 'area', function () { return Flow.anim(Beats.partPulse(s.sides, 1)); });
+    return Promise.all([K.say('w3Intro'), lit])
       .then(function () { return Flow.wait(SHORT); })
       .then(function () {
         var acted = K.onPhrase('c1Ask', 'glowing dot', function () {
@@ -236,8 +238,9 @@
         });
         return Promise.all([K.say('c1Ask'), acted]);
       })
-      .then(function () { return K.say('c1Tap'); })
-      .then(drawHeight)
+      /* the hand shows the move as the line is said, and the learner may
+         start at once */
+      .then(function () { K.quiet(K.say('c1Tap')); return drawHeight(); })
       /* snapped: the line turns solid orange (it is), the marker draws, the
          dots go */
       .then(function () {
@@ -396,8 +399,9 @@
     }, function (err) { off(); throw err; });
   }
   function pageDrag() {
+    /* the space opens and the hand shows the move as the line is said */
+    K.quiet(K.say('c4Drag'));
     return Flow.anim(Beats.fadeIn(target, 0.4))
-      .then(function () { return K.say('c4Drag'); })
       .then(dragTriangle)
       .then(function () { return K.autoTurn(200); });
   }
@@ -407,9 +411,19 @@
    * ====================================================================== */
   function pageRect() {
     return Flow.anim(Beats.fadeTo(target, 0, 0.2))
-      .then(function () { return Flow.wait(1000); })
-      /* the triangle turns blue like the rest, and the outline glows once */
       .then(function () {
+        /* the two pieces become one as the bird says so, and the two sides
+           are named straight after */
+        var formed = K.onPhrase('c5Whoa', 'Look', form);
+        var named = formed.then(nameSides);
+        return Promise.all([K.say('c5Whoa'), formed, named]);
+      })
+      .then(function () { return Flow.wait(SHORT); })
+      .then(function () { return K.autoTurn(600); });
+
+    function form() {
+      /* the triangle turns blue like the rest, and the outline glows once */
+      return Promise.resolve().then(function () {
         tri.classList.add('is-blue');
         /* the seam between the pieces steps back, and the rectangle's own
            outline comes up as the glow runs round it */
@@ -422,32 +436,32 @@
       .then(function () {
         M.set([ghost, ghostFill], { x: centre });
         return Flow.anim(Beats.moveGroup(g, { x: centre }, 0.7, 'power2.inOut'));
-      })
-      .then(function () {
-        var acted = K.onPhrase('c5Whoa', 'rectangle', function () {
-          return Flow.anim(Beats.growLine(lenMark, 0.5))
-            .then(function () { return Flow.anim(Beats.labelIn(lenLbl)); })
-            .then(function () { return Flow.anim(Beats.growLine(brMark, 0.4)); })
-            .then(function () { return Flow.anim(Beats.labelIn(brLbl)); });
-        });
-        return Promise.all([K.say('c5Whoa'), acted]);
-      })
-      .then(function () { return Flow.wait(SHORT); })
-      .then(function () { return K.autoTurn(600); });
+      });
+    }
+    function nameSides() {
+      return Flow.anim(Beats.growLine(lenMark, 0.5))
+        .then(function () { return Flow.anim(Beats.labelIn(lenLbl)); })
+        .then(function () { return Flow.anim(Beats.growLine(brMark, 0.4)); })
+        .then(function () { return Flow.anim(Beats.labelIn(brLbl)); });
+    }
   }
 
   /* ======================================================================
    * Page 5 -- is the area still the same?
    * ====================================================================== */
   var grids = [];
+  /* The rectangle's unit squares, then the parallelogram's: made when a hint
+     first needs them, on this page or the next. */
+  function makeGrids() {
+    if (grids.length) return;
+    var k = P.MAIN.k;
+    grids = [
+      P.grid(group, { x: F.x + centre, y: F.y }, k, 6, 3, {}),
+      P.grid(group, { x: A.x + centre, y: A.y }, k, 6, 3, { shear: D.x - A.x })
+    ];
+  }
   function showGrids(seconds) {
-    if (!grids.length) {
-      var k = P.MAIN.k;
-      grids = [
-        P.grid(group, { x: F.x + centre, y: F.y }, k, 6, 3, {}),
-        P.grid(group, { x: A.x + centre, y: A.y }, k, 6, 3, { shear: D.x - A.x })
-      ];
-    }
+    makeGrids();
     var pieces = [rest, tri, lenMark, brMark, lenLbl, brLbl, rectLine];
     var hold = seconds * 600;
     /* the parallelogram first, its squares over the faint outline while the
@@ -467,15 +481,18 @@
       .then(function () { return Flow.anim(Beats.stepAside([tri, triHit], shift.x, 0, 0.6)); });
   }
   function pageSame() {
-    return Flow.anim(Beats.fadeIn([ghostFill, ghost], 0.5))
-      .then(function () { return K.say('c6Ask'); })
+    /* "We only moved a piece": the piece goes back and forth as it is said */
+    var shown = Flow.anim(Beats.fadeIn([ghostFill, ghost], 0.5));
+    var moved = K.onPhrase('c6Ask', 'moved a piece', function () { return shown.then(slideBackAndForth); });
+    return Promise.all([K.say('c6Ask'), shown, moved])
       .then(function () { return K.offerChoices([T('c6OptYes'), T('c6OptNo')], { lift: LIFT }); })
       .then(function (btns) {
         return K.askUntilRight(btns, 0, {
-          keep: true,
+          keep: true, back: 'c6Title',
           onWrong: function (i, tries) {
             if (tries === 1) return Promise.all([K.say('c6Wrong1', 'confused'), slideBackAndForth()]);
-            return Promise.all([K.say('c6Wrong2', 'confused'), showGrids(2.2)]);
+            if (tries === 2) return Promise.all([K.say('c6Wrong2', 'confused'), showGrids(2.2)]);
+            return Promise.all([K.say('c6Hint3'), slideBackAndForth()]);
           }
         });
       })
@@ -491,21 +508,22 @@
    * ====================================================================== */
   var OPTS = ['c7OptA', 'c7OptB', 'c7OptC'];
   function pageRectArea() {
-    var gridOn = false, btns = null;
-    return Flow.anim(Beats.fadeTo([ghostFill, ghost], 0, 0.4))
-      .then(function () { return K.say('c7Ask'); })
+    var btns = null;
+    /* its two sides breathe as "the area of a rectangle" is said */
+    var lit = K.onPhrase('c7Ask', 'area of a rectangle', function () { return Flow.anim(Beats.partPulse([lenMark, brMark], 2)); });
+    return Promise.all([K.say('c7Ask'), Flow.anim(Beats.fadeTo([ghostFill, ghost], 0, 0.4)), lit])
       .then(function () { return K.offerChoices(OPTS.map(function (k) { return T(k); }), { lift: LIFT }); })
       .then(function (list) {
         btns = list;
         var rightBtn = btns[1];
         return K.askUntilRight(btns, 1, {
-          keep: true, shuffle: true,
+          keep: true, shuffle: true, back: 'c7Title',
           onWrong: function (i, tries) {
             var fb = btns[i] === btns[0] ? 'c7WrongA' : 'c7WrongC';
             return K.say(fb, 'confused').then(function () {
               if (tries === 1) return K.say('c7Hint1');
               if (tries === 2) {
-                if (!gridOn && grids.length) gridOn = true;
+                makeGrids();
                 return Promise.all([K.say('c7Hint2'), Flow.anim(Beats.fadeIn(grids[0], 0.5))]);
               }
               if (tries === 3) return K.say('c7Hint3');
@@ -528,8 +546,8 @@
       })
       .then(function () { return Flow.wait(SHORT); })
       .then(function () { return K.handOver(); })
-      /* on Continue: the rule and the names go (the formula section takes
-         the rectangle away and draws its own figures) */
+      /* on Continue: the rule and the names go (the formula section carries
+         the rectangle on from where it stands) */
       .then(function () {
         return Promise.all([
           K.clearChoices(),
@@ -568,6 +586,15 @@
     if (warm) { warm.setAttribute('hidden', ''); warm.textContent = ''; }
     ensureShape();
   }
+
+  /* Where the finished rectangle stands: its bottom-left corner, and its
+     units per cm (js/s3-formula.js picks it up from there). */
+  global.Cut = {
+    rectAt: function () {
+      var m = P.mainPts();
+      return { x: m[3].x - (m[3].x - m[0].x) / 2, y: m[0].y, k: P.MAIN.k };
+    }
+  };
 
   Pages.addSection({
     name: 'Derivation',

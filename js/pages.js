@@ -651,9 +651,39 @@
     var P = perch || (perch = perchBuild());
     return P.root;
   }
-  /* The circle game's press, on the perch's pills: a wrong pill is spent and
-     answered before any is live again; once only the answer is left it is
-     lit for the learner; the right one goes green and the rest step back. */
+  /* ---- three hints, and the question back -----------------------------------
+     Every question answers a wrong try with a hint of its own level: the
+     first a nudge, the second plainer, the third all but the answer (which
+     later tries hear again). Once a hint has been said, the question comes
+     back in its place (o.back on each of the askers below), so the learner
+     is never left looking at feedback with nothing asked. */
+  var LEVELS = 3, READ = 600;
+  function hintAt(keys, tries) { return keys[Math.min(tries, keys.length) - 1]; }
+  /* The question put back: its last sentence, the asking one, in the box
+     the hint stood in -- quickly, and without its clip, as it has been heard.
+     Nothing waits for it: an answer, or any newer line, takes the box over. */
+  function recall(key) {
+    if (!key || Flow.isFast()) return;
+    var parts = sentencesOf(T(key));
+    var text = parts ? parts[parts.length - 1].trim() : T(key);
+    var over = { perChar: 16 };
+    var mine = ++speaking, P = perch && perch.open ? perch : null;
+    function current() { return mine === speaking && (!P || perch === P); }
+    quiet(Flow.wait(READ).then(function () {
+      if (!current()) return;
+      if (P) { tint(P); return P.say(text, over); }
+      return Flow.anim(Beats.lineOut(dom.promptLine)).then(function () {
+        if (!current()) return;
+        M.set(dom.promptLine, { clearProps: 'opacity,transform,filter' });
+        return sayInHeader(text, over);
+      });
+    }));
+  }
+
+  /* The circle game's press, on the perch's pills: a wrong pill is answered
+     with its hint, then every pill is live again and the question is back;
+     a try past the last hint has the answer lit for the learner; the right
+     one goes green and the rest step back. */
   var AUTO_AFTER = 500;
   function perchAsk(btns, right, o) {
     o = o || {};
@@ -676,19 +706,16 @@
       btn.classList.add('is-done');
       busy = true;
       hearing(true);
-      var left = btns.filter(function (b) { return !b.classList.contains('is-done'); });
-      var last = left.length === 1 && left[0] === answer;
+      var give = tries > LEVELS;
       quiet(Promise.all([
         Flow.anim(Beats.choiceWrong(btn)),
-        o.onWrong ? o.onWrong(btns.indexOf(btn), tries) : null
+        !give && o.onWrong ? o.onWrong(btns.indexOf(btn), tries) : null
       ]).then(function () {
         btn.classList.remove('is-wrong');
-        if (!live) return;
-        return Flow.anim(M.to(btn, { opacity: 0.55, duration: M.dur(0.3), ease: 'power2.inOut' }));
-      }).then(function () {
         busy = false;
         hearing(false);
-        if (!live || !last) return;
+        if (!live) return;
+        if (!give) { btn.classList.remove('is-done'); recall(o.back); return; }
         live = false;
         auto = true;
         dom.gate.dispatchEvent(new MouseEvent('click'));
@@ -858,8 +885,8 @@
   /* Asked until right: a wrong press is shaken, struck out and answered
      (`o.onWrong(i, tries)`, awaited while every pill waits), and the
      question stays open; the right one goes green and the rest are spent.
-     o.shuffle re-orders the pills after each wrong press. Resolves
-     { tries, auto }. */
+     o.shuffle re-orders the pills after each wrong press; o.back is the
+     question put back once the hint is said. Resolves { tries, auto }. */
   function askUntilRight(buttons, right, o) {
     o = o || {};
     var tries = 0;
@@ -885,6 +912,7 @@
             var order = shuffle(buttons.slice());
             order.forEach(function (b) { host.appendChild(b); });
           }
+          if (tries <= LEVELS) recall(o.back);
           return Flow.wait(SHORT);
         }).then(round);
       });
@@ -985,6 +1013,7 @@
      and shakes its head, the reason is said (o.onWrong(i, tries), awaited,
      with every target waiting), and the learner tries again; the right one
      goes green with one outward pulse. The caller makes the group live.
+     o.back: the question put back once the reason is said.
      o.answer: the index (or element) that is right; o.origin(i): the
      figure point the pulse grows about. Resolves { tries, auto }; a skip
      answers it with the right one marked. */
@@ -1010,7 +1039,7 @@
       if (o.spend) t.classList.add('is-done');
       var said = o.onWrong ? quiet(o.onWrong(i, tries)) : null;
       quiet(Promise.all([Flow.anim(Beats.markWrong(shown)), said]).then(
-        function () { shown.classList.remove('is-wrong'); busy = false; },
+        function () { shown.classList.remove('is-wrong'); busy = false; if (live) recall(o.back); },
         function () { shown.classList.remove('is-wrong'); busy = false; }));
     }
     function onKey(ev) {
@@ -1323,6 +1352,7 @@
     perchSay: perchLine, perchVoice: perchVoice, perchChoices: perchChoices,
     perchClear: perchClear, perchDown: perchDown, perchUp: perchUp, perchRow: perchRow, perchRoot: perchRoot,
     perchAsk: perchAsk, perchRight: perchRight,
+    hintAt: hintAt, recall: recall,
     sceneIndex: sceneIndex, runFrom: function (i, p) { return runFrom(i, p); },
     dragGuide: function (to) { return W.dragGuide(dom.tray, to); },
     ripple: ripple, quiet: quiet, clearInline: clearInline

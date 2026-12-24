@@ -2,25 +2,26 @@
  * s3-formula.js -- discovering the formula
  * --------------------------------------------------------------------------
  * Two pages:
- *   1. the explanation, acted out as the bird says it -- the board is
- *      cleared and a new parallelogram is drawn on the left; a light copy of
- *      it slides to the right, its triangle is cut off and slides across,
- *      and the copy becomes the rectangle. Then the matching parts, a pair
- *      at a time, each lit and named the moment it is said:
+ *   1. the explanation -- the rectangle the cut section made is carried on
+ *      from where it stands: it glides to the right, and out of it comes the
+ *      parallelogram it was cut from, gliding to the left as its triangle
+ *      slides back to its own end. Then the matching parts, a pair at a
+ *      time, each lit and named the moment it is said:
  *        height (parallelogram)  =  breadth (rectangle)   -- orange
  *        base   (parallelogram)  =  length  (rectangle)   -- teal
  *      Then the connection: both shapes glow as the bird says they have the
- *      same area, and "length × breadth" is written inside the rectangle as
- *      its area is recalled (stated, not asked: the cut section asked it).
- *      Next appears once it is all said.
+ *      same area, and the rectangle's formula comes up in a box under it as
+ *      it is recalled (stated, not asked: the cut section asked it). Next
+ *      appears once it is all said.
  *   2. the area of the parallelogram -- the rectangle goes, the
- *      parallelogram stays on the left, and the bird perches on the right
- *      and asks in its bubble; three answers under it (shuffled). A wrong
- *      pick is answered in one short line (the bubble amber), the right one
- *      too (the bubble green), and "base × height" is written inside the
- *      parallelogram where "length × breadth" stood in the rectangle; then
- *      Next, on to the height.
- * ========================================================================== */
+ *      parallelogram stays on the left, and the bird perches on the right.
+ *      It says the rectangle's formula once more, then asks for the
+ *      parallelogram's; three answers under it (shuffled). A wrong pick gets
+ *      one of three hints, each easier than the last (the bubble amber), and
+ *      then the question again. The right one turns the bubble green, and
+ *      "Area = base × height" comes up in a box under the parallelogram, as
+ *      the rectangle's did; then Next, on to the height.
+  * ========================================================================== */
 (function (global) {
   'use strict';
 
@@ -35,21 +36,21 @@
      rectangle on the right, both at KF figure units per cm, standing on the
      same line so their heights read level. */
   var KF = 53;
-  var BOTTOM = 270;
+  var BOTTOM = 246;
   var PARA_O = { x: 30, y: BOTTOM };
   var RECT_X = 505;            /* the rectangle's left side                       */
-  var COPY_ALPHA = 0.5;        /* the light copy that becomes the rectangle       */
-  var AREA_Y = BOTTOM - 36;    /* the area's words, inside each shape, low down   */
-  var AREA_GAP = 16;           /* from the "×" to the words either side of it     */
+  var COPY_ALPHA = 0.8;        /* the copy laid over the shape in the second hint */
+  /* the formula's box, under each shape and its bottom side's name */
+  var BOX_Y = BOTTOM + 58, BOX_H = 58, BOX_PAD = 24, WORD_GAP = 9;
 
   var group = null;
   var para = null, rect = null, pts = null, rpts = null, F = null;
   var paraG = null, copyG = null, rectG = null, rectGlow = null, paraGlow = null;
-  var copyTri = null, cutLine = null, shiftX = 0, baseLen = 0;
+  var copyTri = null, baseLen = 0;
   /* the four matching parts: { ink, glow, label, ra?, dashed? } */
   var part = {};
-  /* the area written inside each shape: [first word, "×", second word] */
-  var rectArea = null, paraArea = null;
+  /* the formula in its box under each shape (formulaBox) */
+  var rectBox = null, paraBox = null;
 
   function build() {
     group = document.getElementById('figFormula');
@@ -61,19 +62,36 @@
     return P.el('path', { 'class': 'pg__glowline ' + cls, d: P.seg(a, b) }, host);
   }
 
-  /* An area written as two coloured words either side of a "×", centred on
-     cx at AREA_Y, built hidden: e.g. length × breadth, base × height. */
-  function areaWords(host, cx, first, second) {
-    return [
-      P.label(host, T(first.key), { cls: first.cls + ' is-italic', at: { x: cx - AREA_GAP, y: AREA_Y }, anchor: 'end' }),
-      P.label(host, T('lblTimes'), { at: { x: cx, y: AREA_Y } }),
-      P.label(host, T(second.key), { cls: second.cls + ' is-italic', at: { x: cx + AREA_GAP, y: AREA_Y }, anchor: 'start' })
-    ];
+  /* A formula in a box of its own, its middle on cx: "Area = length ×
+     breadth", the two words in their parts' colours. Measured from the words
+     themselves, so any language's fit. Built hidden: `show` brings up the
+     box with "Area =", `write` the rest, word by word. */
+  function formulaBox(cx, tone, first, second) {
+    var g = P.el('g', { 'class': 'pg__fbox ' + tone }, group);
+    var plate = P.el('rect', { 'class': 'pg__fbox-plate', y: BOX_Y, height: BOX_H, rx: 18 }, g);
+    function word(key, cls) {
+      return P.label(g, T(key), { cls: cls, anchor: 'start', at: { x: 0, y: BOX_Y + BOX_H / 2 + 2 } });
+    }
+    var words = [word('lblAreaEq', 'is-lime'), word(first, 'is-teal is-italic'), word('lblTimes', ''), word(second, 'is-orange is-italic')];
+    var wide = words.map(function (w) { return w.getComputedTextLength(); });
+    var total = wide.reduce(function (a, b) { return a + b; }, WORD_GAP * (words.length - 1));
+    var x = cx - total / 2;
+    plate.setAttribute('x', P.round2(x - BOX_PAD));
+    plate.setAttribute('width', P.round2(total + 2 * BOX_PAD));
+    words.forEach(function (w, i) { w.setAttribute('x', P.round2(x)); x += wide[i] + WORD_GAP; });
+    return {
+      g: g,
+      show: function () {
+        M.set(words[0], { opacity: 1 });
+        return Flow.anim(Beats.ruleIn(g));
+      },
+      write: function () { return Flow.anim(Beats.labelsIn(words.slice(1), 0.16)); }
+    };
   }
 
   /* Everything the explanation shows, built hidden: the parallelogram, the
-     light copy (its rest and its triangle) laid over it, the rectangle the
-     copy becomes, and the four parts with their glows and names. */
+     copy of it in its two pieces (what stays, and the triangle that moves),
+     the rectangle, and the four parts with their glows and names. */
   function buildFigures() {
     if (para) return;
     group.removeAttribute('hidden');
@@ -87,19 +105,17 @@
     var A = pts[0], B = pts[1], C = pts[2], D = pts[3];
     F = { x: D.x, y: A.y };
     baseLen = B.x - A.x;
-    shiftX = RECT_X - F.x;
     para = P.build(paraG, pts, {});
     paraGlow = P.el('path', { 'class': 'pg__outline', d: P.pathOf(pts) }, paraG);
     paraGlow.style.filter = 'url(#partGlow)';
 
-    /* the light copy: the piece that stays, and the triangle that moves */
+    /* the copy: the piece that stays, and the triangle that moves */
     var rest = P.el('path', { 'class': 'pg__tri is-blue', d: P.pathOf([F, B, C, D]) }, copyG);
     copyTri = P.el('path', { 'class': 'pg__tri is-blue', d: P.pathOf([A, D, F]) }, copyG);
-    cutLine = P.el('path', { 'class': 'pg__cut', d: P.seg(D, F) }, copyG);
-    M.set([rest, copyTri], { opacity: COPY_ALPHA });
+    M.set([rest, copyTri], { opacity: 1 });
     M.set(copyG, { opacity: 0 });
 
-    /* the rectangle the copy turns into */
+    /* the rectangle */
     rpts = [{ x: RECT_X, y: BOTTOM }, { x: RECT_X + baseLen, y: BOTTOM },
             { x: RECT_X + baseLen, y: D.y }, { x: RECT_X, y: D.y }];
     rect = P.build(rectG, rpts, {});
@@ -134,65 +150,47 @@
       label: P.label(rectG, T('lblBreadth'), { cls: 'is-orange is-italic', at: { x: rpts[1].x + 14, y: midH }, anchor: 'start' })
     };
 
-    /* the areas, inside each shape: the rectangle's in the middle of it;
-       the parallelogram's between its dashed height and its right side, so
-       it clears the height and its name */
-    rectArea = areaWords(rectG, RECT_X + baseLen / 2,
-      { key: 'lblLength', cls: 'is-teal' }, { key: 'lblBreadth', cls: 'is-orange' });
-    var rightAt = B.x + (C.x - B.x) * (BOTTOM - AREA_Y) / (BOTTOM - C.y);
-    paraArea = areaWords(paraG, (F.x + rightAt) / 2,
-      { key: 'lblBaseLower', cls: 'is-teal' }, { key: 'lblHeightLower', cls: 'is-orange' });
+    /* the formulas, in a box under each shape's bottom side */
+    rectBox = formulaBox(P.mid(rpts[0], rpts[1]).x, 'is-violet', 'lblLength', 'lblBreadth');
+    paraBox = formulaBox(P.mid(A, B).x, 'is-blue', 'lblBaseLower', 'lblHeightLower');
   }
 
-  /* The previous section's picture, taken away before the new one is drawn. */
-  function clearCut() {
+  /* ---- the rectangle, carried on from the cut section ------------------------ */
+  /* The copy's pieces and the rectangle laid exactly over the rectangle the
+     cut section left in the middle of the board, at its size: the triangle
+     at the far end, the violet one over it still unseen. */
+  function poseAtCut() {
+    var at = global.Cut.rectAt(), k = at.k / KF;
+    M.set(copyG, { opacity: 1, x: at.x - F.x, y: at.y - BOTTOM, scale: k, svgOrigin: F.x + ' ' + BOTTOM });
+    M.set(copyTri, { x: baseLen });
+    M.set(rectG, { x: at.x - RECT_X, y: at.y - BOTTOM, scale: k, svgOrigin: RECT_X + ' ' + BOTTOM });
+  }
+  /* One figure becoming two: the rectangle glides to the right, taking its
+     own colour, while its pieces glide to the left, the triangle sliding
+     back to the end it was cut from -- the parallelogram again. */
+  function partFigures() {
+    var own = rect.sides.concat([rect.fill]);
+    var tl = M.timeline({ willChange: [copyG, copyTri, rectG], willChangeValue: 'transform, opacity' });
+    tl.to(own, { opacity: 1, duration: M.dur(0.5), ease: 'power2.out' }, 0);
+    tl.to([copyG, rectG], { x: 0, y: 0, scale: 1, duration: M.dur(1.3), ease: 'power2.inOut' }, M.gap(0.15));
+    tl.to(copyTri, { x: 0, duration: M.dur(0.9), ease: 'power2.inOut' }, M.gap(0.75));
+    tl.call(Beats.pop, null, M.gap(1.65));
+    /* whole again: the shape itself comes up under its pieces */
+    tl.to(para.sides.concat([para.fill]), { opacity: 1, duration: M.dur(0.2), ease: 'power2.out' }, M.gap(1.65));
+    tl.to(copyG, { opacity: 0, duration: M.dur(0.25), ease: 'power2.in' }, M.gap(1.85));
+    return tl;
+  }
+  /* The cut section's own picture, faded from under the pieces laid over it. */
+  function dropCut() {
     var cutG = document.getElementById('figCut');
-    if (!cutG || cutG.hasAttribute('hidden') || !cutG.childNodes.length) {
-      if (cutG) { cutG.setAttribute('hidden', ''); cutG.textContent = ''; }
-      return Promise.resolve();
-    }
-    return Flow.anim(Beats.clearFigure([cutG])).then(function () {
+    if (!cutG) return Promise.resolve();
+    function empty() {
       cutG.setAttribute('hidden', '');
       cutG.textContent = '';
       M.set(cutG, { clearProps: 'opacity' });
-    });
-  }
-
-  /* ---- the copy becomes the rectangle ------------------------------------- */
-  /* A light copy lifts off the parallelogram and slides to the right. */
-  function copySlide() {
-    var tl = M.timeline({ willChange: copyG, willChangeValue: 'transform, opacity' });
-    tl.fromTo(copyG, { opacity: 0, x: 0 }, { opacity: 1, duration: M.dur(0.35), ease: 'power2.out' })
-      .to(copyG, { x: shiftX, duration: M.dur(1.0), ease: 'power2.inOut' });
-    return tl;
-  }
-  /* The cut runs down the copy's height; the triangle turns a bright orange
-     (the rest of the copy stays light) and steps away from it. */
-  function cutTriangle() {
-    var tl = M.timeline({ willChange: copyTri, willChangeValue: 'transform, opacity' });
-    tl.add(Beats.dashedIn(cutLine, 0.45), 0);
-    tl.call(function () { copyTri.classList.remove('is-blue'); }, null, M.gap(0.4));
-    tl.to(copyTri, { opacity: 0.9, duration: M.dur(0.3), ease: 'power2.out' }, M.gap(0.4));
-    tl.to(copyTri, { x: -12, duration: M.dur(0.3), ease: 'power2.out' }, M.gap(0.5));
-    return tl;
-  }
-  /* The triangle slides across to the other end; the copy is a rectangle
-     now, and the rectangle itself fades in over it. */
-  function moveTriangle() {
-    var tl = M.timeline({ willChange: copyTri, willChangeValue: 'transform' });
-    tl.to(cutLine, { opacity: 0, duration: M.dur(0.25), ease: 'power2.in' }, 0);
-    tl.to(copyTri, { x: baseLen, duration: M.dur(1.0), ease: 'power2.inOut' }, 0);
-    tl.call(Beats.pop, null, M.gap(1.0));
-    tl.call(function () { copyTri.classList.add('is-blue'); }, null, M.gap(1.0));
-    return tl;
-  }
-  function formRect() {
-    var els = rect.sides.concat([rect.fill]);
-    var tl = M.timeline({ willChange: els.concat([copyG]), willChangeValue: 'opacity' });
-    tl.to(els, { opacity: 1, duration: M.dur(0.5), ease: 'power2.out' }, 0);
-    tl.to(copyG, { opacity: 0, duration: M.dur(0.5), ease: 'power2.in' }, 0);
-    tl.add(Beats.glowOnce(rectGlow), M.gap(0.25));
-    return tl;
+    }
+    if (cutG.hasAttribute('hidden') || !cutG.childNodes.length) { empty(); return Promise.resolve(); }
+    return Flow.anim(Beats.fadeTo(cutG, 0, 0.2)).then(empty);
   }
 
   /* ---- a part lit and named ------------------------------------------------ */
@@ -237,27 +235,9 @@
 
   /* ---- page 1: the explanation ---------------------------------------------- */
   function pageExplain() {
-    return Promise.all([clearCut(), K.lineAway()])
-      .then(function () {
-        buildFigures();
-        return Flow.anim(Beats.drawShape(para, { time: 1.2 }));
-      })
-      .then(function () { return Flow.wait(SHORT); })
-      /* "Let's move the triangle to make a rectangle." -- the copy slides
-         right as the line begins, is cut on "triangle", and the triangle
-         moves on "rectangle" */
-      .then(function () {
-        var slid = K.onPhrase('f1Make', '', function () { return Flow.anim(copySlide()); });
-        var cut = K.onPhrase('f1Make', 'triangle', function () {
-          return slid.then(function () { return Flow.anim(cutTriangle()); });
-        });
-        var moved = K.onPhrase('f1Make', 'rectangle', function () {
-          return cut.then(function () { return Flow.anim(moveTriangle()); })
-            .then(function () { return Flow.anim(formRect()); });
-        });
-        return Promise.all([K.say('f1Make'), slid, cut, moved]);
-      })
-      .then(function () { return Flow.wait(BEAT); })
+    buildFigures();
+    poseAtCut();
+    return Promise.all([dropCut(), Flow.anim(partFigures())])
       /* height = breadth */
       .then(function () { return sayPair('f1Height', part.height, 'height', part.breadth, 'breadth'); })
       .then(function () { return Flow.wait(BEAT); })
@@ -278,40 +258,52 @@
         return Promise.all([K.say('f1Same'), same]);
       })
       .then(function () { return Flow.wait(BEAT); })
-      /* the rectangle's area recalled, and written inside it as it is said */
+      /* the rectangle's formula recalled, in a box under it as it is said */
       .then(function () {
+        var boxed = K.onPhrase('c7Reveal', 'area', function () { return rectBox.show(); });
         var written = K.onPhrase('c7Reveal', 'length times breadth', function () {
-          return Flow.anim(Beats.labelsIn(rectArea, 0.16));
+          return boxed.then(function () { return rectBox.write(); });
         });
-        return Promise.all([K.say('c7Reveal'), written]);
+        return Promise.all([K.say('c7Reveal'), boxed, written]);
       })
       .then(function () { return Flow.wait(SHORT); })
       .then(function () { return K.handOver(); });
   }
 
   /* ---- a question asked from the perch ---------------------------------------
-     The bird asks in its bubble on the right; the three answers come up
-     under it, shuffled. A wrong pick is answered in one short line, the
-     bubble amber (q.hint(key) is shown on the figure with it); once only
-     the answer is left it is lit for the learner. The right pick is
-     answered in one short line, the bubble green, with q.cheer() acted out
-     on the figure. */
+     The bird says what is known (q.first), then asks, in its bubble on the
+     right; the three answers come up under it, shuffled. A wrong pick is
+     answered by q.wrong(key, tries) -- its hint, the bubble amber, and what
+     the figure does with it -- and then the question is back. The right
+     pick is answered in one short line, the bubble green, with q.cheer(res)
+     acted out on the figure. */
   function askOnPerch(q) {
     var order = K.shuffle(q.opts);
-    var right = order.indexOf(q.right);
-    return K.perchSay(q.ask)
+    return K.perchSay(q.first)
+      .then(function () { return Flow.wait(BEAT); })
+      .then(function () { return K.perchSay(q.ask); })
       .then(function () { return K.perchChoices(order.map(function (k) { return T(k); })); })
       .then(function (btns) {
-        return K.perchAsk(btns, right, {
-          onWrong: function (i) {
-            var key = order[i];
-            return Promise.all([K.perchSay(q.wrong[key], 'confused', 'no'), q.hint ? q.hint(key) : null]);
-          }
+        return K.perchAsk(btns, order.indexOf(q.right), {
+          back: q.ask,
+          onWrong: function (i, tries) { return q.wrong(order[i], tries); }
         });
       })
       .then(function (res) {
-        return Promise.all([K.perchRight(q.say, res), q.cheer ? q.cheer() : null]);
+        return Promise.all([K.perchRight(q.say, res), q.cheer(res)]);
       });
+  }
+  function no(key) { return K.perchSay(key, 'confused', 'no'); }
+  /* The second hint, acted out: the shape's own triangle slides across to
+     make the rectangle, and back again. */
+  function rearrange() {
+    var tl = M.timeline({ willChange: [copyG, copyTri], willChangeValue: 'transform, opacity' });
+    M.set(copyTri, { x: 0 });
+    tl.to(copyG, { opacity: COPY_ALPHA, duration: M.dur(0.3), ease: 'power2.out' }, 0);
+    tl.to(copyTri, { x: baseLen, duration: M.dur(0.9), ease: 'power2.inOut' }, M.gap(0.3));
+    tl.to(copyTri, { x: 0, duration: M.dur(0.9), ease: 'power2.inOut' }, M.gap(2.2));
+    tl.to(copyG, { opacity: 0, duration: M.dur(0.3), ease: 'power2.in' }, M.gap(3.1));
+    return tl;
   }
 
   /* ---- page 2: the area of the parallelogram ------------------------------- */
@@ -320,20 +312,33 @@
     opts: ['f2OptA', 'f2OptB', 'f2OptC'],
     right: 'f2OptB',
     say: 'f2Right',
-    wrong: { f2OptA: 'f2WrongA', f2OptC: 'f2WrongC' },
-    /* the slanting side picked: the real height is pointed at */
-    hint: function (key) { return key === 'f2OptC' ? pointAt([part.height]) : null; },
-    /* the area written inside the parallelogram, as the rectangle's was */
-    cheer: function () {
+    first: 'c7Reveal',
+    wrong: function (key, tries) {
+      /* 1: what is wrong with that answer */
+      if (tries === 1) {
+        return Promise.all([no(key === 'f2OptC' ? 'f2WrongHalf' : 'f2WrongA'), Flow.anim(Beats.glowOnce(paraGlow))]);
+      }
+      /* 2: it is the rectangle's area, the triangle moved across */
+      if (tries === 2) return Promise.all([no('f1Same'), Flow.anim(rearrange())]);
+      /* 3: which of the rectangle's sides is which here */
+      return Promise.all([no('f1Base'), pointAt([part.base])])
+        .then(function () { return Promise.all([no('f1Height'), pointAt([part.height])]); });
+    },
+    /* the formula in its box under the parallelogram, as the rectangle's was */
+    cheer: function (res) {
       var c = para.centre();
       K.burstAt(c.x, c.y);
-      return Promise.all([pointAt([part.base, part.height]), Flow.anim(Beats.labelsIn(paraArea, 0.16))]);
+      var said = res.auto ? Promise.resolve() : K.onPhrase('f2Right', 'base times height', function () {});
+      return Promise.all([
+        pointAt([part.base, part.height]),
+        paraBox.show().then(function () { return said; }).then(function () { return paraBox.write(); })
+      ]);
     }
   };
   function pageParaArea() {
     /* the rectangle goes; the parallelogram stays on the left, and the bird
        leaves the header for its perch on the right as it asks */
-    return Flow.anim(Beats.clearFigure([rectG]))
+    return Flow.anim(Beats.clearFigure([rectG, rectBox.g]))
       .then(function () { return askOnPerch(PARA_Q); })
       .then(function () { return Flow.wait(SHORT); })
       .then(function () { return K.handOver(); });
@@ -349,14 +354,16 @@
     group.classList.remove('is-live');
     group.textContent = '';
     para = null; rect = null; pts = null; rpts = null; F = null;
-    paraG = null; copyG = null; rectG = null; rectGlow = null; paraGlow = null; copyTri = null; cutLine = null;
+    paraG = null; copyG = null; rectG = null; rectGlow = null; paraGlow = null; copyTri = null;
     part = {};
-    rectArea = null; paraArea = null;
+    rectBox = null; paraBox = null;
   }
-  /* A jump here: an empty board -- the first page draws its own figures. */
+  /* A jump here: the rectangle standing where the cut section leaves it. */
   function stage() {
     var cutG = document.getElementById('figCut');
     if (cutG) { cutG.setAttribute('hidden', ''); cutG.textContent = ''; }
+    buildFigures();
+    poseAtCut();
   }
 
   Pages.addSection({

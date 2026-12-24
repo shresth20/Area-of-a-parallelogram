@@ -2,19 +2,20 @@
  * s6-recall.js -- complete the formula: Area = Base × ____
  * --------------------------------------------------------------------------
  * A recall check before the practice, played in this order:
- *   1. the board clears and the parallelogram is drawn in the middle
- *   2. its lines are named one at a time, each lit as its name pops in:
- *      the base (teal), the height (orange, dashed, with its right-angle
- *      marker), a slanting side (purple), a diagonal (grey, dash-dot)
- *   3. the whole figure glides into the left half, and the formula with its
- *      blank -- Area = Base × ____ -- writes in above it
- *   4. the bird jumps onto its perch on the right and asks; the three
- *      answers come up under it, shuffled
- *   5. a wrong pick: the pill shakes amber and is spent, the word drops
- *      into the blank in amber and falls out again, its line on the figure
- *      glows amber, the bubble turns amber with the reason, and the height's
- *      right angle pulses as the hint. Once only the answer is left it is
- *      lit for the learner.
+ *   1. the board clears; the parallelogram is drawn in the left half while
+ *      the bird jumps onto its perch on the right and asks
+ *   2. as it speaks, the lines are named one after another, each lit as its
+ *      name pops in: the base (teal), the height (orange, dashed, with its
+ *      right-angle marker), a slanting side (purple), a diagonal (grey,
+ *      dash-dot)
+ *   3. the formula with its blank -- Area = Base × ____ -- writes in above
+ *      the figure as the bird says it
+ *   4. the three answers come up under the bird, shuffled
+ *   5. a wrong pick: the pill shakes amber, the word drops into the blank in
+ *      amber and falls out again, its line on the figure glows amber, the
+ *      bubble turns amber with one of three hints (each easier than the
+ *      last), and the height's right angle pulses. Then the question is
+ *      back. A fourth wrong pick has the answer lit for the learner.
  *   6. the right pick: the pill goes green, "Height" lands in the blank,
  *      the formula glows, confetti bursts over the shape, the base and the
  *      height pulse together, the bubble turns green -- then Next, on to
@@ -29,15 +30,16 @@
   function T(k, r) { return global.T ? global.T(k, r) : k; }
   var BEAT = K.BEAT, SHORT = K.SHORT;
 
-  /* The shape drawn in the middle of the board: MAIN (8 cm wide with its
-     slant, 3 cm high) at KS units per cm, its box centred on (500, MID_Y). */
+  /* The shape laid out about the middle of the board: MAIN (8 cm wide with
+     its slant, 3 cm high) at KS units per cm, its box centred on (500, MID_Y),
+     then stood in the left half as a group (toLeft). */
   var KS = 56;
   var MID_Y = 200;
   var ORIGIN = { x: 500 - 4 * KS, y: MID_Y + 1.5 * KS };
-  /* Where it goes once named: the left half of the board (figure units),
-     under the formula. The bird's perch takes the right half. */
+  /* Where it stands: the left half of the board (figure units), under the
+     formula. The bird's perch takes the right half. */
   var LEFT_BOX = { x0: 12, x1: 508, y0: 84, y1: 364 };
-  var NAME_GAP = 0.45;        /* s between one name and the next           */
+  var NAME_EVERY = 620;       /* ms from one name's start to the next's     */
 
   /* the three answers, and the part of the figure each one names */
   var OPTS = ['r1OptH', 'r1OptS', 'r1OptD'];
@@ -110,16 +112,14 @@
     return tl;
   }
   function nameLines(fig) {
-    return ['base', 'height', 'slant', 'diag'].reduce(function (chain, key, i) {
-      return chain
-        .then(function () { return i ? Flow.wait(NAME_GAP * 1000) : null; })
-        .then(function () { return Flow.anim(nameOne(fig, key)); });
-    }, Promise.resolve());
+    return Promise.all(['base', 'height', 'slant', 'diag'].map(function (key, i) {
+      return Flow.wait(i * NAME_EVERY).then(function () { return Flow.anim(nameOne(fig, key)); });
+    }));
   }
 
-  /* ---- step 3: the figure into the left half ----------------------------------- */
+  /* ---- the figure in the left half ----------------------------------- */
   /* The group's box (names and all) fitted into LEFT_BOX: never grown, only
-     shrunk if it would not fit. Measured once, before the move. */
+     shrunk if it would not fit. Measured once, before anything is shown. */
   var placed = { k: 1, x: 0, y: 0 };
   function fitLeft(fig) {
     var b = fig.g.getBBox();
@@ -131,9 +131,9 @@
   }
   function toLeft(fig) {
     var to = fitLeft(fig);
-    return Beats.moveGroup(fig.g, { x: to.x, y: to.y, scale: to.k }, 1.0, 'power2.inOut', '0 0');
+    M.set(fig.g, { x: to.x, y: to.y, scale: to.k, svgOrigin: '0 0' });
   }
-  /* a point of the figure, where it stands now that the group has moved */
+  /* a point of the figure, where it stands in the left half */
   function moved(p) { return { x: placed.k * p.x + placed.x, y: placed.k * p.y + placed.y }; }
 
   /* ---- the formula, with its blank ----------------------------------------------- */
@@ -214,26 +214,19 @@
     return K.wipeBoard()
       /* the header shut first, so the figure is drawn at the size it keeps */
       .then(function () { return Flow.anim(K.collapseHeader(true)); })
-      /* 1. the shape is drawn in the middle */
+      /* 1-3. the shape drawn and its lines named, and the formula with its
+         blank written over it, all while the bird lands and asks */
       .then(function () {
         group.removeAttribute('hidden');
         fig = makeFigure();
-        return Flow.anim(Beats.drawShape(fig.s, { time: 1.2 }));
-      })
-      .then(function () { return Flow.wait(SHORT); })
-      /* 2. its lines named, one by one */
-      .then(function () { return nameLines(fig); })
-      .then(function () { return Flow.wait(BEAT * 1.5); })
-      /* 3. into the left half, and the formula with its blank above it */
-      .then(function () { return Flow.anim(toLeft(fig)); })
-      .then(function () {
+        toLeft(fig);
         f = formulaCard();
-        return f.card.show();
+        var named = Flow.anim(Beats.drawShape(fig.s, { time: 0.9 })).then(function () { return nameLines(fig); });
+        var written = K.onPhrase('r1Ask', 'Area', function () { return f.card.show(); });
+        return Promise.all([K.perchSay('r1Ask'), named, written]);
       })
       .then(function () { return Flow.wait(SHORT); })
-      /* 4. the bird jumps onto its perch on the right and asks; the answers
-         come up under it */
-      .then(function () { return K.perchSay('r1Ask'); })
+      /* 4. the answers come up under the bird */
       .then(function () {
         order = K.shuffle(OPTS);
         return K.perchChoices(order.map(function (k) { return T(k); }));
@@ -241,13 +234,14 @@
       /* 5. until it is right */
       .then(function (btns) {
         return K.perchAsk(btns, order.indexOf(RIGHT), {
-          onWrong: function (i) {
+          back: 'r1Ask',
+          onWrong: function (i, tries) {
             var key = order[i];
             var line = key === 'r1OptS' ? fig.s.sides[1] : fig.diag;
             var lbl = key === 'r1OptS' ? fig.labels.slant : fig.labels.diag;
             lbl.classList.add('is-amber');
             return Promise.all([
-              K.perchSay(WRONG_LINE[key], 'confused', 'no'),
+              K.perchSay(K.hintAt([WRONG_LINE[key], 'p1WrongHeight', 'h2Right'], tries), 'confused', 'no'),
               Flow.anim(blankWrong(f, key)),
               Flow.anim(Beats.holdClass([line], 'is-wrong', 1.6)).then(function () {
                 lbl.classList.remove('is-amber');
