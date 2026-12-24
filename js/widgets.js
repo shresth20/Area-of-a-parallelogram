@@ -399,6 +399,7 @@
         busy = false;
         pad.classList.remove('is-hearing');
         paint();
+        if (o.onAgain) o.onAgain();      /* the hint said: the question back */
       }, function () { busy = false; }));
     }
     /* the keyboard as well: a digit opens the pad if it is shut */

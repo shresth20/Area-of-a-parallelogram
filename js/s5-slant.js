@@ -8,8 +8,9 @@
  * corner leans out past the base, so the height stands outside the shape
  * and the base reaches out to its foot, dashed. After the first drag the
  * question comes: has the area changed? Three answers in the footer; the
- * handle stays live while it is open. A wrong one measures the base and the
- * height again, lighting their words in the formula. The right one carries
+ * handle stays live while it is open. A wrong one gets one of three hints:
+ * the formula; the base and the height measured again, their words lit in
+ * the formula; then that the two have not changed. The right one carries
  * the 6 cm and the 3 cm off the shape into the formula, each landing where
  * its word stood, and the same line multiplies out:
  *   Area = 6 cm × 3 cm = 18 cm²
@@ -289,15 +290,22 @@
 
     return K.wipeBoard()
       /* the shape draws while the bird wonders aloud, not after */
-      .then(function () { group.removeAttribute('hidden'); make(); return Promise.all([K.say('s0Intro'), Flow.anim(Beats.drawShape(s, { time: 1.2 }))]); })
-      .then(function () { return Flow.anim(Beats.labelIn(baseLbl)); })
-      .then(function () { return Flow.anim(Beats.dashedIn(hgt.line, 0.5)); })
-      .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); })
-      .then(function () { return formula.show(); })
-      .then(function () { return K.say('s1Ask'); })
-      .then(function () { return K.say('s1Tap'); })
-      .then(function () { return Flow.anim(Beats.fadeIn(hg, 0.3)); })
-      .then(firstDrag)
+      .then(function () {
+        group.removeAttribute('hidden');
+        make();
+        var drawn = Flow.anim(Beats.drawShape(s, { time: 1.2 }))
+          .then(function () { return Flow.anim(Beats.labelIn(baseLbl)); })
+          .then(function () { return Flow.anim(Beats.dashedIn(hgt.line, 0.5)); })
+          .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); })
+          .then(function () { return formula.show(); });
+        return Promise.all([K.say('s0Intro'), drawn]);
+      })
+      /* "the top edge": its handle comes up as it is said */
+      .then(function () {
+        var shown = K.onPhrase('s1Ask', 'top edge', function () { return Flow.anim(Beats.fadeIn(hg, 0.3)); });
+        return Promise.all([K.say('s1Ask'), shown]);
+      })
+      .then(function () { K.quiet(K.say('s1Tap')); return firstDrag(); })
       .then(function () { return K.autoTurn(400); })
 
       /* ---- has the area changed? ------------------------------------------- */
@@ -305,10 +313,14 @@
       .then(function () { return K.offerChoices([T('s2OptA'), T('s2OptB'), T('s2OptC')]); })
       .then(function (btns) {
         return K.askUntilRight(btns, 2, {
-          keep: true,
-          /* measure again: the base, then the height, each lit on the shape
-             and in the formula as it is asked about */
-          onWrong: function () {
+          keep: true, back: 's2Title',
+          onWrong: function (i, tries) {
+            /* first the formula, pointed at */
+            if (tries === 1) return Promise.all([K.say('e2', 'confused'), Flow.anim(Beats.emphasise(formula.el)), Flow.anim(Beats.glowText([slotB.word, slotH.word], 2))]);
+            /* last, that the two it is made of have not changed */
+            if (tries >= 3) return Promise.all([K.say('s2Hint3'), Flow.anim(Beats.partPulse([s.sides[0], hgt.line], 3)), Flow.anim(Beats.glowText([baseLbl, hgt.label], 3))]);
+            /* between them, measure again: the base, then the height, each
+               lit on the shape and in the formula as it is asked about */
             var b = K.onPhrase('s2Wrong', 'base', function () {
               return Promise.all([Flow.anim(Beats.partPulse(s.sides[0], 2)), Flow.anim(Beats.glowText([baseLbl, slotB.word], 2))]);
             });

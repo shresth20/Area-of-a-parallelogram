@@ -11,15 +11,17 @@
  *     (0 two wide, backspace beside it) and the check button; no hand is
  *     shown on the pad (the box breathes while it waits to be pressed);
  *   - Check. A wrong number turns the box amber and shakes it, the bubble
- *     turns amber with the reason -- the slip the storyboard names for that
- *     number, or the general one -- and the keys wait until it is said; the
- *     hints on the figure deepen with each try. The formula itself is never
- *     put up as a hint;
+ *     turns amber with one of three hints, each easier than the last (the
+ *     first names the slip behind that number where there is one, the third
+ *     says which numbers to use) -- and the keys wait until it is said; the
+ *     hints on the figure deepen with them, and then the question is back.
+ *     The formula itself is never put up as a hint;
  *   - the right number turns the box green, the pad folds away, the bubble
  *     turns green and confetti bursts over the shape -- no working is
  *     written out. Then Next, and the next question opens the same way.
  *   1. guided: tap the base, tap its height (each lands under the bird),
- *      then 4 x 3
+ *      then 4 x 3. The slanting side's length and the height that belongs to
+ *      it are given too, so the pair has to be matched
  *   2. solo: the base on top, 8 x 5
  *   3. the slanting side as the base: 8 x 6 (not 12 x 6)
  *   4. the area given, the height asked for: 40 / 8
@@ -66,18 +68,27 @@
   }
 
   /* ---- the ask: the answer line under the bird, the pad beside it ------------
-     q: { ask (key), label, unit, check, answer, feedback(value, tries) ->
-     promise, right (key), onRight() }; s: the shape (its centre takes the
-     confetti); g: its group, cleared once Next is pressed. No working is
+     q: { ask (key), drawn (the figure's drawing, going on while the bird
+     asks), acts ([[phrase, fn]]: acted out as the phrase is heard), back
+     (key: the question put back after a hint), label, unit, check, answer,
+     hints ([three keys]), slips ({ number: key } -- the first hint for that
+     number), point(level, value) -> what the figure does with the hint,
+     right (key), onRight() }; s: the shape (its centre takes the confetti); g: its group, cleared once Next is pressed. No working is
      written out: the right answer in its box is the whole of it. */
   function askNumber(q, g, s) {
     var pad = W.keypad(K.perchRoot(), {
       label: T(q.label || 'lblAreaEq'), unit: T(q.unit || 'unitCm2'), answer: q.answer,
       check: T(q.check || 'btnCheckArea'), max: 3,
-      onWrong: function (v, tries) { return q.feedback(v, tries); }
+      onWrong: function (v, tries) {
+        var level = Math.min(tries, q.hints.length);
+        var slip = level === 1 && q.slips && q.slips[v];
+        return Promise.all([no(slip || q.hints[level - 1]), q.point(level, v)]);
+      },
+      onAgain: function () { K.recall(q.back); }
     });
     layerNodes.push(pad.el, pad.pad);
-    return K.perchSay(q.ask)
+    var acts = (q.acts || []).map(function (a) { return K.onPhrase(q.ask, a[0], a[1]); });
+    return Promise.all([K.perchSay(q.ask), q.drawn].concat(acts))
       .then(function () { return pad.show(); })
       .then(function () { return pad.ask(); })
       .then(function (res) {
@@ -99,32 +110,67 @@
     });
   }
 
+  /* The figure's answer to a hint: the pair of parts to use breathes from the
+     second hint on (from the first when it names a slip), and their numbers
+     with them at the third. */
+  function pointer(lines, labels, slips) {
+    return function (level, v) {
+      var acts = [];
+      if (level >= 2 || (slips && slips[v])) acts.push(Flow.anim(Beats.partPulse(lines, 2)));
+      if (level >= 3) acts.push(Flow.anim(Beats.glowText(labels, 2)));
+      return Promise.all(acts);
+    };
+  }
+
   /* ---- 1. guided: 4 x 3 --------------------------------------------------- */
+  /* The slant runs 2.25 cm across for its 3 cm up, so the slanting side is
+     3.75 cm and the height onto it 3.2 cm: 3.75 x 3.2 = 12 = 4 x 3, both
+     pairs true of the one shape. */
   function q1() {
-    var k = 64;
+    var k = 58, run = 2.25, rise = 3;
     var g = P.el('g', {}, group);
-    var pts = place([[0, 0], [4, 0], [5.5, 3], [1.5, 3]], k, 188);
-    var A = pts[0], B = pts[1], D = pts[3];
+    var pts = place([[0, 0], [4, 0], [4 + run, rise], [run, rise]], k, 188);
+    var A = pts[0], B = pts[1], C = pts[2], D = pts[3];
     var s = P.build(g, pts, { hits: true });
-    var hgt = P.height(g, D, A, B, { cls: 'is-grey', raCls: 'is-orange', hit: true, label: cm(3), labelCls: 'is-grey', labelSide: 1, labelGap: 30 });
+    var hgt = P.height(g, D, A, B, { cls: 'is-grey', hit: true });
+    /* on the open side of its line, low down: clear of the slanting side on
+       its left and of the other height above */
+    hgt.label = P.label(g, cm(rise), { cls: 'is-grey', anchor: 'start', at: { x: D.x + 12, y: A.y - 1.1 * k } });
     var baseLbl = P.label(g, cm(4), { cls: 'is-grey', at: { x: P.mid(A, B).x, y: A.y + 26 } });
+    /* the other pair: the slanting side, and the height that meets it */
+    var hgt2 = P.height(g, D, B, C, { cls: 'is-grey', hit: true });
+    var hgt2Lbl = P.label(g, cm(3.2), { cls: 'is-grey', at: { x: A.x + 4.55 * k, y: A.y - 2.38 * k } });
+    var slantLbl = P.label(g, cm(3.75), { cls: 'is-grey', anchor: 'start', at: P.add(P.mid(B, C), { x: 14, y: 14 }) });
     var facts = null, grid = null;
     /* the shape drawn on the left while the bird jumps onto its perch on the
        right with its first line */
     var drawn = Flow.anim(Beats.drawShape(s, { time: 1.2 }))
       .then(function () { return Flow.anim(Beats.labelIn(baseLbl)); })
       .then(function () { return Flow.anim(Beats.dashedIn(hgt.line, 0.5)); })
-      .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); });
-    return Promise.all([drawn, K.perchSay('p0Intro')])
-      .then(function () { return K.perchSay('p1Ask'); })
+      .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); })
+      .then(function () { return Flow.anim(Beats.labelIn(slantLbl)); })
+      .then(function () { return Flow.anim(Beats.dashedIn(hgt2.line, 0.5)); })
+      .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt2.ra, 0.25)), Flow.anim(Beats.labelIn(hgt2Lbl))]); });
+    /* the bird talks on while the shape is drawn, and asks once it stands */
+    var said = K.perchSay('p0Intro').then(function () { return K.perchSay('p1Ask'); });
+    return Promise.all([drawn, said])
       .then(function () { return K.perchSay('p1TapBase'); })
       /* step A: the base */
       .then(function () {
         g.classList.add('is-live');
-        var hits = [s.hits[0], s.hits[1], s.hits[3], hgt.hit], lines = [s.sides[0], s.sides[1], s.sides[3], hgt.line];
+        var hits = [s.hits[0], s.hits[1], s.hits[3], hgt.hit, hgt2.hit], lines = [s.sides[0], s.sides[1], s.sides[3], hgt.line, hgt2.line];
         return K.tapOn(hits, {
           answer: 0, mark: function (i) { return lines[i]; },
-          onWrong: function () { return no('p1WrongBase'); }
+          back: 'p1TapBase',
+          /* the side the 3 cm height stands on (that height breathing); that
+             it is at the bottom; and how long it is, lit */
+          onWrong: function (i, tries) {
+            var acts = [no(K.hintAt(['p1WrongBase', 'p1BaseHint2', 'p1BaseHint3'], tries))];
+            if (tries === 1) acts.push(Flow.anim(Beats.partPulse([hgt.line, hgt.ra], 2)));
+            if (tries >= 2) acts.push(Flow.anim(Beats.partPulse(s.sides[0], 2)));
+            if (tries >= 3) acts.push(Flow.anim(Beats.glowText(baseLbl, 2)));
+            return Promise.all(acts);
+          }
         }).then(function () { g.classList.remove('is-live'); });
       })
       .then(function () {
@@ -141,16 +187,25 @@
       /* step B: its height */
       .then(function () {
         g.classList.add('is-live');
-        var hits = [hgt.hit, s.hits[1], s.hits[3]], lines = [hgt.line, s.sides[1], s.sides[3]];
+        var hits = [hgt.hit, s.hits[1], s.hits[3], hgt2.hit], lines = [hgt.line, s.sides[1], s.sides[3], hgt2.line];
         hits.forEach(function (h) { h.classList.remove('is-done'); });
         return K.tapOn(hits, {
           answer: 0, mark: function (i) { return lines[i]; },
-          onWrong: function () { return no('p1WrongHeight'); }
+          back: 'p1TapHeight',
+          onWrong: function (i, tries) {
+            /* the slanting side's own height gets an answer of its own */
+            var acts = [no(K.hintAt([i === 3 ? 'p1WrongOther' : 'p1WrongHeight', 'h2Right', 'p1HeightHint3'], tries))];
+            if (tries === 1 && i === 3) acts.push(Flow.anim(Beats.partPulse([s.sides[1], hgt2.ra], 2)));
+            if (tries >= 2) acts.push(Flow.anim(Beats.partPulse([s.sides[0], hgt.ra], 2)));
+            if (tries >= 3) acts.push(Flow.anim(Beats.partPulse(hgt.line, 2)));
+            return Promise.all(acts);
+          }
         }).then(function () { g.classList.remove('is-live'); });
       })
       .then(function () {
         hgt.line.classList.remove('is-grey', 'is-right');
         hgt.ra.classList.remove('is-right');
+        hgt.ra.classList.add('is-orange');
         hgt.label.classList.remove('is-grey'); hgt.label.classList.add('is-orange');
         var r2 = facts.row(T('p1HeightIs'), 'is-result');
         return Promise.all([r2.show(), Flow.anim(Beats.partPulse([hgt.line, hgt.ra], 1))]);
@@ -163,12 +218,18 @@
       })
       .then(function () {
         return askNumber({
-          ask: 'p2Ask', answer: 12, right: 'p2Right',
+          ask: 'p2Ask', answer: 12, right: 'p2Right', back: 'p2Title',
+          acts: [
+            ['base', function () { return Promise.all([Flow.anim(Beats.partPulse(s.sides[0], 1)), Flow.anim(Beats.glowText(baseLbl, 1))]); }],
+            ['height', function () { return Promise.all([Flow.anim(Beats.partPulse(hgt.line, 1)), Flow.anim(Beats.glowText(hgt.label, 1))]); }]
+          ],
+          hints: ['p3WrongOther', 'p4WrongOther', 'p2Hint3'],
+          slips: { 7: 'p2Wrong1' },
           /* the hints point at the figure only -- the formula is never shown */
-          feedback: function (v, tries) {
-            var acts = [no(tries === 1 ? 'p2Wrong1' : 'p2Wrong2'), Flow.anim(Beats.partPulse([s.sides[0], hgt.line], 2))];
-            if (tries >= 2) acts.push(Flow.anim(Beats.glowText([baseLbl, hgt.label], 2)));
-            if (tries >= 3) {
+          point: function (level) {
+            var acts = [Flow.anim(Beats.partPulse([s.sides[0], hgt.line], 2))];
+            if (level >= 2) acts.push(Flow.anim(Beats.glowText([baseLbl, hgt.label], 2)));
+            if (level >= 3) {
               if (!grid) grid = P.grid(g, { x: A.x, y: A.y }, k, 4, 3, { shear: D.x - A.x });
               acts.push(Flow.anim(Beats.fadeIn(grid, 0.5)));
             }
@@ -198,18 +259,14 @@
     s.sides[2].classList.add('is-base');
     var hgt = P.height(g, A, D, C, { raCls: 'is-orange', label: cm(5), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
     var baseLbl = P.label(g, cm(8), { cls: 'is-teal', at: { x: P.mid(C, D).x, y: D.y - 24 } });
-    return drawMarks(s, [baseLbl], hgt)
-      .then(function () {
-        return askNumber({
-          ask: 'p3Ask', answer: 40, right: 'p3Right',
-          feedback: function (v, tries) {
-            var acts = [no(v === 13 ? 'p3Wrong' : 'p3WrongOther')];
-            if (tries >= 2) acts.push(Flow.anim(Beats.glowText([baseLbl, hgt.label], 2)), Flow.anim(Beats.partPulse([s.sides[2], hgt.line], 2)));
-            return Promise.all(acts);
-          },
-          onRight: function () { return Flow.anim(Beats.partPulse([s.sides[2], hgt.line], 2)); }
-        }, g, s);
-      });
+    return askNumber({
+      drawn: drawMarks(s, [baseLbl], hgt),
+      ask: 'p3Ask', answer: 40, right: 'p3Right', back: 'p3Title',
+      hints: ['p3WrongOther', 'p4WrongOther', 'p3Hint3'],
+      slips: { 13: 'p6Wrong13' },
+      point: pointer([s.sides[2], hgt.line], [baseLbl, hgt.label]),
+      onRight: function () { return Flow.anim(Beats.partPulse([s.sides[2], hgt.line], 2)); }
+    }, g, s);
   }
 
   /* ---- 3. the slanting side as the base: 8 x 9 -------------------------------
@@ -227,17 +284,15 @@
     var hgt = P.height(g, D, B, C, { raCls: 'is-orange', label: cm(9), labelCls: 'is-orange', labelSide: 1, labelGap: 30 });
     var baseLbl = P.label(g, cm(8), { cls: 'is-teal', at: P.add(P.mid(B, C), { x: 22, y: 22 }) });
     var botLbl = P.label(g, cm(12), { cls: 'is-grey', at: { x: P.mid(A, B).x - 60, y: A.y + 26 } });
-    return drawMarks(s, [botLbl, baseLbl], hgt)
-      .then(function () {
-        return askNumber({
-          ask: 'p4Ask', answer: 72, right: 'p4Right',
-          feedback: function (v) {
-            var key = v === 108 ? 'p4Wrong108' : v === 96 ? 'p4Wrong96' : 'p4WrongOther';
-            return Promise.all([no(key), Flow.anim(Beats.partPulse([s.sides[1], hgt.line], 2))]);
-          },
-          onRight: function () { return Flow.anim(Beats.partPulse([s.sides[1], hgt.line], 2)); }
-        }, g, s);
-      });
+    var slips = { 108: 'p4Wrong108', 96: 'p4Wrong96' };
+    return askNumber({
+      drawn: drawMarks(s, [botLbl, baseLbl], hgt),
+      ask: 'p4Ask', answer: 72, right: 'p4Right', back: 'p4Title',
+      hints: ['p4WrongOther', 'p7Wrong30b', 'p4Hint3'],
+      slips: slips,
+      point: pointer([s.sides[1], hgt.line], [baseLbl, hgt.label], slips),
+      onRight: function () { return Flow.anim(Beats.partPulse([s.sides[1], hgt.line], 2)); }
+    }, g, s);
   }
 
   /* ---- 4. the area given: 40 / 8 ------------------------------------------- */
@@ -254,23 +309,26 @@
     var area = W.card(dom.layer, { cls: 'card--formula card--msg', left: 26, top: 11, centre: true });
     layerNodes.push(area.el);
     var ar = area.row(T('p5Area'), 'is-result'); M.set(ar.el, { opacity: 1 });
-    return drawMarks(s, [baseLbl], hgt)
-      .then(function () { return area.show(); })
-      .then(function () {
-        return askNumber({
-          ask: 'p5Ask', label: 'lblHeightEq', unit: 'unitCm', check: 'btnCheckHeight', answer: 5, right: 'p5Right',
-          feedback: function (v) {
-            var key = v === 32 ? 'p5Wrong32' : v === 320 ? 'p5Wrong320' : 'p5WrongOther';
-            return Promise.all([no(key), Flow.anim(Beats.emphasise(area.el))]);
-          },
-          onRight: function () {
-            return Flow.anim(Beats.labelsOut(hgt.label)).then(function () {
-              hgt.label.textContent = cm(5);
-              return Flow.anim(Beats.labelIn(hgt.label));
-            });
-          }
-        }, g, s);
-      });
+    return askNumber({
+      drawn: drawMarks(s, [baseLbl], hgt),
+      acts: [['area is 40', function () { return area.show(); }]],
+      back: 'p5Title',
+      ask: 'p5Ask', label: 'lblHeightEq', unit: 'unitCm', check: 'btnCheckHeight', answer: 5, right: 'p5Right',
+      /* what times 8 is 40; that it is a division; and which one */
+      hints: ['p5Wrong32', 'p5Wrong320', 'p5WrongOther'],
+      point: function (level) {
+        var acts = [Flow.anim(Beats.emphasise(area.el))];
+        if (level >= 2) acts.push(Flow.anim(Beats.partPulse(s.sides[0], 2)));
+        if (level >= 3) acts.push(Flow.anim(Beats.glowText([baseLbl, area.el], 2)));
+        return Promise.all(acts);
+      },
+      onRight: function () {
+        return Flow.anim(Beats.labelsOut(hgt.label)).then(function () {
+          hgt.label.textContent = cm(5);
+          return Flow.anim(Beats.labelIn(hgt.label));
+        });
+      }
+    }, g, s);
   }
 
   /* ---- 5. the garden bed: 9 x 4 ---------------------------------------------- */
@@ -293,20 +351,18 @@
     s.sides[0].classList.add('is-base');
     var hgt = P.height(g, D, A, B, { raCls: 'is-orange', label: m(4), labelCls: 'is-orange', labelSide: 1, labelGap: 30 });
     var baseLbl = P.label(g, m(9), { cls: 'is-teal', at: { x: P.mid(A, B).x, y: A.y + 26 } });
-    return Flow.anim(Beats.drawShape(s, { time: 1.1 }))
+    var drawn = Flow.anim(Beats.drawShape(s, { time: 1.1 }))
       .then(function () { return Flow.anim(Beats.fadeIn([dots, plants], 0.5)); })
       .then(function () { return Flow.anim(Beats.labelIn(baseLbl)); })
       .then(function () { return Flow.anim(Beats.dashedIn(hgt.line, 0.5)); })
-      .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); })
-      .then(function () {
-        return askNumber({
-          ask: 'p6Ask', unit: 'unitM2', answer: 36, right: 'p6Right',
-          feedback: function (v) {
-            var key = v === 13 ? 'p6Wrong13' : v === 26 ? 'p6Wrong26' : 'p6WrongOther';
-            return Promise.all([no(key), Flow.anim(Beats.partPulse([s.sides[0], hgt.line], 2))]);
-          }
-        }, g, s);
-      });
+      .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); });
+    return askNumber({
+      drawn: drawn,
+      ask: 'p6Ask', unit: 'unitM2', answer: 36, right: 'p6Right', back: 'p6Title',
+      hints: ['p6WrongOther', 'p4WrongOther', 'p6Hint3'],
+      slips: { 13: 'p6Wrong13', 26: 'p6Wrong26' },
+      point: pointer([s.sides[0], hgt.line], [baseLbl, hgt.label])
+    }, g, s);
   }
 
   /* ---- 6. three measurements, two needed: 6 x 3 ------------------------------ */
@@ -322,23 +378,21 @@
     var hgt = P.height(g, C, A, B, { ext: true, raCls: 'is-orange', label: cm(3), labelCls: 'is-orange', labelSide: -1, labelGap: 30 });
     var baseLbl = P.label(g, cm(6), { cls: 'is-teal', at: { x: P.mid(A, B).x, y: A.y + 26 } });
     var slantLbl = P.label(g, cm(5), { at: P.add(P.mid(B, C), { x: -36, y: -4 }) });
-    return drawMarks(s, [baseLbl, slantLbl], hgt)
-      .then(function () {
-        return askNumber({
-          ask: 'p7Ask', answer: 18, right: 'p7Right',
-          feedback: function (v) {
-            if (v === 30) {
-              /* the slanting side and its label glow amber for the first line,
-                 the marker pulses for the second */
-              return Promise.all([no('p7Wrong30a'), Flow.anim(Beats.holdClass([s.sides[1], slantLbl], 'is-wrong', 2.2))])
-                .then(function () { return Promise.all([no('p7Wrong30b'), Flow.anim(Beats.partPulse(hgt.ra, 3, 0.8))]); });
-            }
-            return Promise.all([no('p7WrongOther'),
-              Flow.anim(Beats.partPulse(s.sides[0], 1)).then(function () { return Flow.anim(Beats.partPulse(hgt.line, 1)); })]);
-          },
-          onRight: function () { return Flow.anim(Beats.partPulse([s.sides[0], hgt.line], 2)); }
-        }, g, s);
-      });
+    var point = pointer([s.sides[0], hgt.line], [baseLbl, hgt.label]);
+    return askNumber({
+      drawn: drawMarks(s, [baseLbl, slantLbl], hgt),
+      ask: 'p7Ask', answer: 18, right: 'p7Right', back: 'p7Title',
+      hints: ['p7WrongOther', 'p7Wrong30b', 'p7Hint3'],
+      slips: { 30: 'p7Wrong30a' },
+      point: function (level, v) {
+        /* the slanting side taken for the height: it and its label glow
+           amber; the second hint is the marker's */
+        if (level === 1 && v === 30) return Flow.anim(Beats.holdClass([s.sides[1], slantLbl], 'is-wrong', 2.2));
+        if (level === 2) return Flow.anim(Beats.partPulse(hgt.ra, 3, 0.8));
+        return point(level, v);
+      },
+      onRight: function () { return Flow.anim(Beats.partPulse([s.sides[0], hgt.line], 2)); }
+    }, g, s);
   }
 
   function scenePractice() {

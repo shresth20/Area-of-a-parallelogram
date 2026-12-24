@@ -5,9 +5,10 @@
  *   1. which of three lines is the real height? -- numbered 1, 2, 3 from
  *      left to right (a slanting side, the perpendicular, a diagonal); each
  *      is lit and gets its number as the bird names it, then all three are
- *      tap targets; a wrong one turns amber and shakes, and is answered in
- *      one sentence; the third wrong try slides a set square along the base
- *      until it meets the height; the right one is answered, then Next
+ *      tap targets; a wrong one turns amber and shakes, and is answered with
+ *      one of three hints, each easier than the last (why that line is not
+ *      it; what to look for, a set square sliding along the base until it
+ *      meets the height; which line it is, lit); then Next
  *   2. a slanting side made the base -- the old height fades away first,
  *      the word "base" floats from the bottom to the slanting side, a new
  *      height draws at a right angle to it, and the rule is said (in the
@@ -148,14 +149,17 @@
       .then(function () {
         group.removeAttribute('hidden');
         make();
-        return Flow.anim(Beats.drawShape(s, { time: 1.2 }));
-      })
-      .then(function () { return Flow.anim(Beats.labelIn(baseLbl)); })
-      .then(function () { return Flow.wait(SHORT); })
-      /* "3 lines": the height and the diagonal draw in beside the side */
-      .then(function () {
-        var drawn = K.onPhrase('h1Ask', '3 lines', function () {
-          return Promise.all([Flow.anim(Beats.dashedIn(hgt.line, 0.5)), Flow.wait(160).then(function () { return Flow.anim(Beats.dashedIn(diag, 0.6)); })]);
+        /* the shape is drawn as the bird begins, and the height and the
+           diagonal draw in beside its side straight after */
+        var drawn = K.onPhrase('h1Ask', 'Look', function () {
+          return Flow.anim(Beats.drawShape(s, { time: 0.8 }))
+            .then(function () {
+              return Promise.all([
+                Flow.anim(Beats.labelIn(baseLbl)),
+                Flow.anim(Beats.dashedIn(hgt.line, 0.5)),
+                Flow.wait(160).then(function () { return Flow.anim(Beats.dashedIn(diag, 0.6)); })
+              ]);
+            });
         });
         return Promise.all([K.say('h1Ask'), drawn]);
       })
@@ -190,14 +194,16 @@
         }
         armIdle();
         return K.tapOn(hits, {
-          answer: 1,
+          answer: 1, back: 'h1Tap',
           mark: function (i) { return lines[i]; },
           onWrong: function (i, tries) {
-            var acts = [K.say(i === 0 ? 'h1WrongSlant' : 'h1WrongDiag', 'confused')];
+            var why = i === 0 ? 'h1WrongSlant' : 'h1WrongDiag';
+            var acts = [K.say(K.hintAt([why, 'p1WrongHeight', 'h1Hint3'], tries), tries < 3 ? 'confused' : null)];
             /* the right angle the tapped line lacks, shown where there is one */
             M.set(hgt.ra, { opacity: 1 });
             acts.push(Flow.anim(glowBreath(baseGlow, 1)), Flow.anim(popAt(hgt.ra, foot)));
-            if (tries >= 3) acts.push(setSquare());
+            if (tries === 2) acts.push(setSquare());
+            if (tries >= 3) acts.push(Flow.anim(glowBreath(glows[1], 3)));
             return Promise.all(acts).then(function () { return Flow.anim(Beats.fadeTo(hgt.ra, 0, 0.3)); });
           }
         }).then(function (res) {
@@ -282,7 +288,11 @@
     var nBC = s.outward(1);
     var baseTo = P.add(s.mid(1), P.mul(nBC, 44));
     var baseVia = P.add(B, { x: 130, y: 36 });
-    return K.say('h2Ask')
+    /* "a different side": the other sides breathe in turn as it is said */
+    var asked = K.onPhrase('h2Ask', 'different side', function () {
+      return Flow.anim(Beats.partPulse(s.sides[1], 1)).then(function () { return Flow.anim(Beats.partPulse(s.sides[2], 1)); });
+    });
+    return Promise.all([K.say('h2Ask'), asked])
       /* "the highlighted slanting side": it takes the slant's ink and
          breathes as it is said */
       .then(function () {
@@ -358,10 +368,12 @@
     var hLbl = P.label(g, T('lblHeightLower'), { cls: 'is-orange is-italic', at: { x: C.x + 14, y: P.mid(C, hgt.foot).y }, anchor: 'start' });
     return K.lineAway()
       .then(function () {
-        return Flow.anim(Beats.drawShape(s, { time: 1.2 }));
+        /* drawn as the line is said */
+        var drawn = K.onPhrase('h3Title', '', function () {
+          return Flow.anim(Beats.drawShape(s, { time: 1.2 })).then(function () { return Flow.anim(Beats.labelIn(baseLbl)); });
+        });
+        return Promise.all([K.say('h3Title'), drawn]);
       })
-      .then(function () { return Flow.anim(Beats.labelIn(baseLbl)); })
-      .then(function () { return K.say('h3Title'); })
       /* no Continue here: after a beat the page turns by itself */
       .then(function () { return K.autoTurn(BEAT); })
       /* the sequence plays on: the base extends, the height draws, the
@@ -396,10 +408,15 @@
         hits.forEach(function (h) { h.addEventListener('pointerdown', function () { touched = true; if (stop) { stop(); stop = null; } }); });
         K.quiet(Flow.wait(K.NUDGE_AFTER).then(function () { if (!touched) stop = W.handNudge(null, function () { var q = clientOf(P.mid(C, hgt.foot)); return { x: q.x, y: q.y, h: 56 }; }); }));
         return K.tapOn(hits, {
-          answer: 1, mark: function (i) { return lines[i]; },
-          onWrong: function () {
+          answer: 1, back: 'h3Tap', mark: function (i) { return lines[i]; },
+          /* what to look for; that it may stand outside; then which line */
+          onWrong: function (i, tries) {
             M.set(hgt.ra, { opacity: 1 });
-            return Promise.all([K.say('h3Wrong', 'confused'), Flow.anim(Beats.partPulse(hgt.ra, 2, 0.8))]);
+            var acts = [K.say(K.hintAt(['h3Wrong', 'h3Rule', 'h3Hint3'], tries), tries < 3 ? 'confused' : null),
+                        Flow.anim(Beats.partPulse(hgt.ra, 2, 0.8))];
+            if (tries >= 2) acts.push(Flow.anim(Beats.partPulse(hgt.ext, 2)));
+            if (tries >= 3) acts.push(Flow.anim(Beats.partPulse(hgt.line, 3)));
+            return Promise.all(acts);
           }
         }).then(function () { if (stop) stop(); g.classList.remove('is-live'); });
       })

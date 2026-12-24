@@ -4,8 +4,8 @@
  * Screen 9, the recap. One clean parallelogram on
  * the left -- the base teal, the perpendicular height orange with its
  * marker -- with the formula card (A = b x h, base x corresponding height)
- * under it. The bird on its perch on the right says what to remember, then
- * hands over to Continue.
+ * under it, each coming up as the bird, on its perch on the right, says it in
+ * one short line; then Continue.
  *
  * Screen 10, the end. The board goes; the bird stands centre stage with its
  * bubble, says goodbye and celebrates under confetti. One button: Replay,
@@ -46,21 +46,28 @@
         hgt = P.height(g, pts[3], pts[0], pts[1], { raCls: 'is-orange', label: T('lblHeightLower'), labelCls: 'is-orange is-italic', labelSide: -1, labelGap: 58 });
         bracket = P.bracket(g, pts[0], pts[1], { c: s.centre(), label: T('lblBaseLower'), labelCls: 'is-teal is-italic', gap: 16, labelGap: 24 });
         /* no title plate: the shape, the formula and the bird say it */
-        return Flow.anim(Beats.drawShape(s, { time: 1.1 }));
+        /* drawn while the bird jumps onto its perch */
+        return Promise.all([K.perchUp(), Flow.anim(Beats.drawShape(s, { time: 0.8 }))]);
       })
-      .then(function () { return Flow.anim(Beats.growLine(bracket.line, 0.5)); })
-      .then(function () { return Flow.anim(Beats.labelIn(bracket.label)); })
-      .then(function () { return Flow.anim(Beats.dashedIn(hgt.line, 0.5)); })
-      .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label))]); })
       .then(function () {
         var card = W.card(dom.layer, { cls: 'card--formula card--recap', left: 29, bottom: 5, centre: true });
         layerNodes.push(card.el);
         var r1 = card.row(T('eFormula'), 'is-result is-big');
         var r2 = card.row(T('eRule'), 'is-soft');
         M.set(card.el, { opacity: 1 });
-        return Flow.anim(Beats.ruleIn(card.el)).then(function () { return r1.show(); }).then(function () { return r2.show(); });
+        /* "Area", "base", "height": the formula, then each part of it */
+        var formula = K.onPhrase('e2', 'Area', function () {
+          return Promise.all([Flow.anim(Beats.ruleIn(card.el)), r1.show()]);
+        });
+        var base = K.onPhrase('e2', 'base', function () {
+          return Promise.all([Flow.anim(Beats.growLine(bracket.line, 0.4)), Flow.anim(Beats.labelIn(bracket.label))]);
+        });
+        var height = K.onPhrase('e2', 'height', function () {
+          return Flow.anim(Beats.dashedIn(hgt.line, 0.4))
+            .then(function () { return Promise.all([Flow.anim(Beats.growLine(hgt.ra, 0.25)), Flow.anim(Beats.labelIn(hgt.label)), r2.show()]); });
+        });
+        return Promise.all([K.perchSay('e2'), formula, base, height]);
       })
-      .then(function () { return K.perchSay('e2'); })
       .then(function () { K.mascot().settle(); return Flow.wait(SHORT); })
       .then(function () { return K.handOver(); });
   }

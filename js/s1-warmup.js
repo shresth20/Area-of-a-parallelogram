@@ -4,9 +4,10 @@
  * Page 1. Four tiles pop in one by one, each with a light-blue shape on it:
  * a trapezium, the parallelogram, a kite and an irregular quadrilateral. The
  * bird asks from the header; the learner taps. A wrong tile turns soft amber
- * and shakes once; the first wrong try is answered with a hint, every later
- * one by lighting the opposite sides of every shape in pairs (same colour =
- * a pair) for a while. The right tile gets a teal rim and a tick, the others
+ * and shakes once, and is answered with one of three hints, each easier than
+ * the last: what to look for; the same with the opposite sides of every
+ * shape lit in pairs (same colour = a pair); then the parallelogram's own
+ * pairs lit alone. The tiles pop in while the bird asks, not before. The right tile gets a teal rim and a tick, the others
  * fade, and the page turns itself.
  *
  * Page 2. The parallelogram grows out of its tile to the middle of the
@@ -103,9 +104,9 @@
     return tl;
   }
   /* The opposite sides of every shape lit in pairs for a while. */
-  function pairsGlow(seconds) {
+  function pairsGlow(seconds, only) {
     var a = [], b = [];
-    shapes.forEach(function (s) { a.push(s.sides[0], s.sides[2]); b.push(s.sides[1], s.sides[3]); });
+    (only || shapes).forEach(function (s) { a.push(s.sides[0], s.sides[2]); b.push(s.sides[1], s.sides[3]); });
     return Promise.all([
       Flow.anim(Beats.holdClass(a, 'is-pair-a', seconds)),
       Flow.anim(Beats.holdClass(b, 'is-pair-b', seconds))
@@ -119,12 +120,14 @@
       .then(function () {
         group.removeAttribute('hidden');
         buildTiles();
-        return tiles.reduce(function (chain, t) {
-          return chain.then(function () { return Flow.anim(tileIn(t)); }).then(function () { return Flow.wait(300 - 420 * 0); });
-        }, Promise.resolve());
+        /* "Look at these 4 shapes": they pop in one by one as it is said */
+        var shown = K.onPhrase('w1Ask', 'Look', function () {
+          return Promise.all(tiles.map(function (t, i) {
+            return Flow.wait(i * 420).then(function () { return Flow.anim(tileIn(t)); });
+          }));
+        });
+        return Promise.all([K.say('w1Ask'), shown]);
       })
-      .then(function () { return Flow.wait(SHORT); })
-      .then(function () { return K.say('w1Ask'); })
       .then(function () { return K.say('w1Tap'); })
       .then(function () {
         group.classList.add('is-live');
@@ -134,15 +137,13 @@
         var targets = tiles.map(function (t) { return t.g; });
         targets.forEach(function (g) { g.addEventListener('pointerdown', function () { touched = true; if (stopHand) { stopHand(); stopHand = null; } }); });
         return K.tapOn(targets, {
-          answer: ANSWER,
+          answer: ANSWER, back: 'w1Tap',
           origin: function (i) { return tiles[i].c.x + ' ' + tiles[i].c.y; },
           onWrong: function (i, tries) {
             if (tries === 1) return K.say('w1Wrong1', 'confused');
-            /* every later try: the hint, and the pairs held longer each time */
-            return Promise.all([
-              K.say('w1Wrong2', 'confused'),
-              pairsGlow(1.5 + 0.5 * (tries - 2))
-            ]);
+            if (tries === 2) return Promise.all([K.say('w1Wrong2', 'confused'), pairsGlow(2)]);
+            /* the third: the right shape's own pairs, alone */
+            return Promise.all([K.say('w1Hint3'), pairsGlow(3.5, [shapes[ANSWER]])]);
           }
         });
       })
